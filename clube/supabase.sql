@@ -6,6 +6,8 @@ create table if not exists placar (
   id       bigserial primary key,
   noite    date not null,           -- a noite vai das 6h às 6h do dia seguinte
   mesa     int  not null,
+  turma    text not null,           -- grupo que ocupou a mesa (cada turma tem placar próprio)
+  turma_inicio timestamptz not null,
   jogador  text not null,           -- id aleatório gerado no celular (sem dado pessoal)
   nome     text not null,           -- apelido
   jogo     text not null,
@@ -29,9 +31,13 @@ create policy "registrar nota" on placar for insert to anon
 
 -- Melhor nota de cada jogador em cada jogo, por noite. O site soma e tira as médias.
 create or replace view placar_notas as
-  select noite, mesa, jogador, max(nome) as nome, jogo, max(nota)::int as nota
+  select noite, mesa, turma, min(turma_inicio) as turma_inicio, jogador, max(nome) as nome, jogo, max(nota)::int as nota
   from placar
-  group by noite, mesa, jogador, jogo;
+  group by noite, mesa, turma, jogador, jogo;
+
+-- PENDENTE (próxima etapa): tabela 'turmas' para os celulares saberem qual turma está
+-- ativa em cada mesa e para o botão Fechar do caixa valer em todos os aparelhos.
+-- Hoje esse registro de turmas fica no navegador (clube.js, objeto 'turmas').
 
 grant select on placar_notas to anon;
 

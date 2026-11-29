@@ -16,6 +16,7 @@ const CFG = {
   whats: '(43) 99923-3562',
   totalMesas: 20,
   sessaoHoras: 3,            // quanto tempo o QR da mesa "vale" depois de escaneado
+  turmaInativaMin: 40,       // mesa parada esse tempo = a próxima pessoa que escanear começa um grupo novo
   // Em produção, ligue para só valer no horário da casa (qui–dom, 17h–24h).
   exigirHorario: false,
   horarioValendo: { dias:[4,5,6,0], inicio:17, fim:24 },
@@ -102,32 +103,70 @@ let canal=null; try{ canal=new BroadcastChannel('clube_onca'); }catch(e){}
 const ouvintes=[];
 function avisar(){ try{ canal&&canal.postMessage({t:'placar'}); }catch(e){} ouvintes.forEach(f=>f()); }
 if(canal) canal.onmessage=()=>ouvintes.forEach(f=>f());
-window.addEventListener('storage',e=>{ if(e.key==='clube_placar'||e.key==='clube_mesa') ouvintes.forEach(f=>f()); });
+window.addEventListener('storage',e=>{ if(['clube_placar','clube_mesa','clube_turmas'].includes(e.key)) ouvintes.forEach(f=>f()); });
 
 /* =========================================================
-   MESA
-   sessão: {mesa, noite, inicio, jogadores:[{id,nome}], atual}
+   TURMAS — cada grupo que ocupa uma mesa numa noite
+   Uma turma acaba quando: o caixa fecha a mesa, ou a mesa fica
+   CFG.turmaInativaMin sem nenhuma jogada/entrada.
+   Registro: {noite, mesas:{ "7":[{id, inicio, ativo, fechada, nomes:[]}] }}
+   Sem servidor, o registro vive neste navegador (abas compartilham).
+   ========================================================= */
+const TURMA_MS = ()=> (CFG.turmaInativaMin||40)*60e3;
+const turmas = {
+  ler(){ const t=ler('clube_turmas',null); return (t && t.noite===noite()) ? t : {noite:noite(), mesas:{}}; },
+  gravar(t){ gravarK('clube_turmas',t); avisar(); },
+  lista(mesa){ return (this.ler().mesas[mesa]||[]); },
+  viva(t){ return t && !t.fechada && (Date.now()-t.ativo) < TURMA_MS(); },
+  ativa(mesa){ const l=this.lista(mesa); const t=l[l.length-1]; return this.viva(t) ? t : null; },
+  busca(mesa,id){ return this.lista(mesa).find(t=>t.id===id)||null; },
+  criar(mesa){ const r=this.ler(); const l=r.mesas[mesa]||(r.mesas[mesa]=[]);
+    l.forEach(t=>{ if(!t.fechada) t.fechada=true; });            // turma anterior acaba quando nasce outra
+    const t={id:uid(), inicio:Date.now(), ativo:Date.now(), fechada:false, nomes:[]}; l.push(t); this.gravar(r); return t; },
+  tocar(mesa,id,nome){ const r=this.ler(); const t=(r.mesas[mesa]||[]).find(x=>x.id===id); if(!t) return;
+    t.ativo=Date.now(); if(nome && !t.nomes.some(n=>n.toLowerCase()===nome.toLowerCase())) t.nomes.push(nome); this.gravar(r); },
+  fechar(mesa){ const r=this.ler(); (r.mesas[mesa]||[]).forEach(t=>t.fechada=true); this.gravar(r); },
+  ativas(){ const r=this.ler(); return Object.entries(r.mesas).map(([m,l])=>({mesa:+m, turma:l[l.length-1]})).filter(x=>this.viva(x.turma)).sort((a,b)=>a.mesa-b.mesa); },
+};
+const hhmmSP = ts => { try{ return new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}); }catch(e){ return ''; } };
+
+/* =========================================================
+   MESA (sessão deste aparelho)
+   sessão: {mesa, turma, turmaInicio, noite, inicio, jogadores:[{id,nome}], atual}
    ========================================================= */
 /* a mesa fica na aba (sessionStorage) e tem cópia no aparelho (localStorage):
    no celular dá na mesma; no computador, cada aba pode ser uma mesa diferente (bom pra testar) */
 function lerMesa(){ try{ const s=sessionStorage.getItem('clube_mesa'); if(s) return JSON.parse(s); }catch(e){} return ler('clube_mesa',null); }
 function gravarMesa(m){ try{ sessionStorage.setItem('clube_mesa',JSON.stringify(m)); }catch(e){} gravarK('clube_mesa',m); }
-function mesaAtiva(){
-  const m=lerMesa(); if(!m) return null;
-  const ok = m.noite===noite() && (Date.now()-m.inicio) < CFG.sessaoHoras*3600e3 && dentroHorario();
-  return ok ? m : null;
-}
 function dentroHorario(){ if(!CFG.exigirHorario) return true; const {dow,h}=horaSP(), hv=CFG.horarioValendo; return hv.dias.includes(dow) && h>=hv.inicio && h<hv.fim; }
-function entrarMesa(num, nome){
+/* motivo de a sessão não valer mais (ou null se vale) */
+function statusSessao(){
+  const m=lerMesa(); if(!m) return {ok:false, motivo:'sem'};
+  if(m.noite!==noite() || (Date.now()-m.inicio) >= CFG.sessaoHoras*3600e3) return {ok:false, motivo:'expirou', m};
+  if(!dentroHorario()) return {ok:false, motivo:'horario', m};
+  const t=turmas.busca(m.mesa, m.turma);
+  if(!t || !turmas.viva(t)) return {ok:false, motivo:'turma', m};
+  return {ok:true, m};
+}
+function mesaAtiva(){ const s=statusSessao(); return s.ok ? s.m : null; }
+/* Entrar numa mesa. Retorna {m} quando entrou, ou {escolher:{mesa,turma}} quando já há uma turma
+   jogando ali e a pessoa precisa dizer se é dela ou se é um grupo novo. */
+function entrarMesa(num, nome, opc={}){
   num=parseInt(num,10); if(!(num>=1 && num<=999)) return null;
-  const atual=lerMesa();
-  let m = (atual && atual.mesa===num && atual.noite===noite()) ? atual : {mesa:num, noite:noite(), inicio:Date.now(), jogadores:[], atual:null};
-  if(atual && atual.mesa!==num) m.inicio=Date.now();
-  if(nome) adicionarJogadorEm(m, nome);
-  else if(!m.jogadores.length && P.nome) adicionarJogadorEm(m, P.nome);
+  const atual=lerMesa(), st=statusSessao();
+  // já estou numa turma viva desta mesa: só adiciono o nome
+  if(st.ok && atual.mesa===num){ if(nome) adicionarJogadorEm(atual,nome); gravarMesa(atual); turmas.tocar(num,atual.turma,nome); avisar(); return {m:atual}; }
+  let t;
+  if(opc.turma) t=turmas.busca(num,opc.turma);
+  else if(opc.nova) t=turmas.criar(num);
+  else { const viva=turmas.ativa(num); if(viva) return {escolher:{mesa:num, turma:viva}}; t=turmas.criar(num); }
+  if(!t || !turmas.viva(t)) t=turmas.criar(num);
+  const m={mesa:num, turma:t.id, turmaInicio:t.inicio, noite:noite(), inicio:Date.now(), jogadores:[], atual:null};
+  if(nome) adicionarJogadorEm(m, nome); else if(P.nome) adicionarJogadorEm(m, P.nome);
   gravarMesa(m);
+  turmas.tocar(num, t.id, m.jogadores.length ? m.jogadores[0].nome : '');
   if(!P.noites.includes(m.noite)){ P.noites.push(m.noite); gravar(); }
-  avisar(); return m;
+  avisar(); return {m};
 }
 function adicionarJogadorEm(m, nome){
   nome=String(nome||'').trim().slice(0,16); if(!nome) return null;
@@ -136,13 +175,21 @@ function adicionarJogadorEm(m, nome){
   m.atual=j.id; if(m.jogadores.length===1){ P.nome=nome; gravar(); }
   return j;
 }
-function adicionarJogador(nome){ const m=lerMesa(); if(!m) return null; const j=adicionarJogadorEm(m,nome); gravarMesa(m); avisar(); return j; }
+function adicionarJogador(nome){ const m=mesaAtiva(); if(!m) return null; const j=adicionarJogadorEm(m,nome); gravarMesa(m); turmas.tocar(m.mesa,m.turma,j&&j.nome); avisar(); return j; }
 function trocarJogador(id){ const m=lerMesa(); if(!m) return; if(m.jogadores.some(j=>j.id===id)){ m.atual=id; gravarMesa(m); avisar(); } }
 function sairMesa(){ try{ localStorage.removeItem('clube_mesa'); sessionStorage.removeItem('clube_mesa'); }catch(e){} avisar(); }
 function jogadorAtual(){ const m=mesaAtiva(); return m ? m.jogadores.find(j=>j.id===m.atual)||null : null; }
 function fimSessao(){ const m=mesaAtiva(); return m ? new Date(m.inicio+CFG.sessaoHoras*3600e3) : null; }
-/* ler ?mesa=7 do link do QR */
-(function(){ try{ const q=new URLSearchParams(location.search); const n=q.get('mesa'); if(n){ const m=lerMesa(); if(!(m && m.mesa===parseInt(n,10) && m.noite===noite())) { entrarMesa(n); try{ sessionStorage.setItem('clube_novo_qr','1'); }catch(e){} } } }catch(e){} })();
+/* ler ?mesa=7 do link do QR: entra direto, ou deixa a escolha pendente pro hub perguntar */
+(function(){ try{ const q=new URLSearchParams(location.search); const n=q.get('mesa'); if(!n) return;
+  const r=entrarMesa(n);
+  if(r && r.escolher) sessionStorage.setItem('clube_escolher', JSON.stringify(r.escolher));
+  else sessionStorage.removeItem('clube_escolher');
+  history.replaceState && history.replaceState(null,'',location.pathname+location.hash);
+}catch(e){} })();
+function escolhaPendente(){ try{ const e=JSON.parse(sessionStorage.getItem('clube_escolher')||'null'); if(!e) return null; const t=turmas.busca(e.mesa,e.turma.id); return (t&&turmas.viva(t)) ? {mesa:e.mesa, turma:t} : null; }catch(e){ return null; } }
+function resolverEscolha(tipo, nome){ const e=escolhaPendente(); try{ sessionStorage.removeItem('clube_escolher'); }catch(x){} const num=e?e.mesa:null; if(!num) return null;
+  return entrarMesa(num, nome, tipo==='minha' ? {turma:e.turma.id} : {nova:true}); }
 
 /* modo da partida: valendo (entra no placar) ou diversão */
 let modoPartida = null;
@@ -150,35 +197,38 @@ function modo(){ if(!mesaAtiva()||!jogadorAtual()) return 'diversao'; return mod
 function setModo(m){ modoPartida=m; gravarK('clube_modo',m); }
 
 /* =========================================================
-   PLACAR
+   PLACAR — cada linha é um jogador de uma turma de uma mesa
    ========================================================= */
 const local = {
   ativo:false,
   _ler(){ const p=ler('clube_placar',null); return (p && p.noite===noite()) ? p : {noite:noite(), linhas:{}}; },
-  async registrar(l){ const p=this._ler(); const r=p.linhas[l.jogador]||(p.linhas[l.jogador]={nome:l.nome,mesa:l.mesa,notas:{}}); r.nome=l.nome; r.mesa=l.mesa; r.notas[l.jogo]=Math.max(r.notas[l.jogo]||0,l.nota); gravarK('clube_placar',p); avisar(); },
-  async placar(){ const p=this._ler(); return Object.entries(p.linhas).map(([id,r])=>({jogador:id,nome:r.nome,mesa:r.mesa,notas:r.notas})); },
+  async registrar(l){ const p=this._ler(); const r=p.linhas[l.jogador]||(p.linhas[l.jogador]={nome:l.nome,mesa:l.mesa,turma:l.turma,turmaInicio:l.turmaInicio,notas:{}});
+    Object.assign(r,{nome:l.nome,mesa:l.mesa,turma:l.turma,turmaInicio:l.turmaInicio}); r.notas[l.jogo]=Math.max(r.notas[l.jogo]||0,l.nota); gravarK('clube_placar',p); avisar(); },
+  async placar(){ const p=this._ler(); return Object.entries(p.linhas).map(([id,r])=>({jogador:id,...r})); },
 };
 const supa = {
   ativo:true,
   h(){ return {'apikey':CFG.backend.anonKey,'Authorization':'Bearer '+CFG.backend.anonKey,'Content-Type':'application/json'}; },
-  async registrar(l){ await fetch(CFG.backend.url+'/rest/v1/placar',{method:'POST',headers:{...this.h(),'Prefer':'return=minimal'},body:JSON.stringify({noite:noite(),mesa:l.mesa,jogador:l.jogador,nome:l.nome,jogo:l.jogo,nota:l.nota})}); avisar(); },
+  async registrar(l){ await fetch(CFG.backend.url+'/rest/v1/placar',{method:'POST',headers:{...this.h(),'Prefer':'return=minimal'},body:JSON.stringify({noite:noite(),mesa:l.mesa,turma:l.turma,turma_inicio:new Date(l.turmaInicio).toISOString(),jogador:l.jogador,nome:l.nome,jogo:l.jogo,nota:l.nota})}); avisar(); },
   async placar(){
     const r=await fetch(`${CFG.backend.url}/rest/v1/placar_notas?noite=eq.${noite()}`,{headers:this.h()});
     const a=await r.json(), por={};
-    a.forEach(x=>{ const p=por[x.jogador]||(por[x.jogador]={jogador:x.jogador,nome:x.nome,mesa:x.mesa,notas:{}}); p.notas[x.jogo]=x.nota; });
+    a.forEach(x=>{ const p=por[x.jogador]||(por[x.jogador]={jogador:x.jogador,nome:x.nome,mesa:x.mesa,turma:x.turma,turmaInicio:Date.parse(x.turma_inicio),notas:{}}); p.notas[x.jogo]=x.nota; });
     return Object.values(por);
   },
 };
 const API = (CFG.backend.url && CFG.backend.anonKey) ? supa : local;
 
-/* monta jogadores (total = soma da melhor nota de cada jogo) e mesas (média dos jogadores) */
+/* jogadores (total = soma da melhor nota de cada jogo) e turmas de mesa (média dos jogadores) */
 async function placar(){
   let linhas=[]; try{ linhas=await API.placar(); }catch(e){ linhas=[]; }
   const jogadores=linhas.map(l=>({...l, total:JOGOS_RANK.reduce((s,j)=>s+(l.notas[j]||0),0), jogos:JOGOS_RANK.filter(j=>l.notas[j]).length}))
     .filter(j=>j.total>0).sort((a,b)=>b.total-a.total);
-  const pm={}; jogadores.forEach(j=>{ (pm[j.mesa]||(pm[j.mesa]=[])).push(j); });
-  const mesas=Object.entries(pm).map(([mesa,js])=>({mesa:+mesa, media:Math.round(js.reduce((s,j)=>s+j.total,0)/js.length), jogadores:js.length, craque:js[0]})).sort((a,b)=>b.media-a.media);
-  const destaques={}; JOGOS_RANK.forEach(g=>{ const best=jogadores.filter(j=>j.notas[g]).sort((a,b)=>b.notas[g]-a.notas[g])[0]; if(best) destaques[g]={nome:best.nome,mesa:best.mesa,nota:best.notas[g]}; });
+  const pm={}; jogadores.forEach(j=>{ const k=j.mesa+'|'+(j.turma||''); (pm[k]||(pm[k]=[])).push(j); });
+  const mesas=Object.values(pm).map(js=>{ const a=js[0], t=turmas.busca(a.mesa,a.turma);
+    return {mesa:a.mesa, turma:a.turma, hora:hhmmSP(a.turmaInicio), ativa: t ? turmas.viva(t) : false,
+      media:Math.round(js.reduce((s,j)=>s+j.total,0)/js.length), jogadores:js.length, craque:js[0]}; }).sort((a,b)=>b.media-a.media);
+  const destaques={}; JOGOS_RANK.forEach(g=>{ const best=jogadores.filter(j=>j.notas[g]).sort((a,b)=>b.notas[g]-a.notas[g])[0]; if(best) destaques[g]={nome:best.nome,mesa:best.mesa,hora:hhmmSP(best.turmaInicio),nota:best.notas[g]}; });
   return {jogadores, mesas, destaques};
 }
 
@@ -221,7 +271,8 @@ function reward(jogo, pontos, meta={}){
     const nota = Math.max(0,Math.min(1000, meta.nota!=null ? meta.nota : info.nota(pontos)));
     if(modo()==='valendo' && jog && m){
       placarInfo={valendo:true, nota, mesa:m.mesa, nome:jog.nome};
-      API.registrar({mesa:m.mesa, jogador:jog.id, nome:jog.nome, jogo, nota}).catch(()=>{});
+      API.registrar({mesa:m.mesa, turma:m.turma, turmaInicio:m.turmaInicio, jogador:jog.id, nome:jog.nome, jogo, nota}).catch(()=>{});
+      turmas.tocar(m.mesa, m.turma, jog.nome);
     } else placarInfo={valendo:false, nota, temMesa:!!m};
   }
   const depois=nivelDe(P.total);
@@ -314,7 +365,8 @@ window.Clube = {
   dia, diaNum, noite, hash,
   raspadinhasDisponiveis, usarRaspadinha,
   // mesa
-  mesa:mesaAtiva, jogadorAtual, entrarMesa, adicionarJogador, trocarJogador, sairMesa, fimSessao,
+  mesa:mesaAtiva, statusSessao, jogadorAtual, entrarMesa, adicionarJogador, trocarJogador, sairMesa, fimSessao,
+  escolhaPendente, resolverEscolha, turmasAtivas:()=>turmas.ativas(), fecharMesa:(n)=>turmas.fechar(+n), hora:hhmmSP,
   modo, setModo, seletorModo,
   // placar
   placar, online: API.ativo, aoMudar(f){ ouvintes.push(f); },

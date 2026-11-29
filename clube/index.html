@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="clube.css?v=3">
+<link rel="stylesheet" href="clube.css?v=4">
 <style>
 html,body{height:auto;min-height:100%}
 .app{height:auto;min-height:100%;overflow:visible}
@@ -65,6 +65,11 @@ html,body{height:auto;min-height:100%}
 .rank .pts{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
 .rank .pts small{display:block;font-family:var(--body);font-size:11px;color:var(--muted);font-weight:700}
 .rank li.vazio{display:block}
+.aviso-turma{background:#ffe1cf;border-radius:8px;padding:9px 11px;font-size:13.5px!important;color:#7a2e0e!important;font-weight:600}
+.duas{display:flex;flex-direction:column;gap:8px}
+.campo1{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#6b5a45}
+.campo1 input{font:inherit;font-size:17px;font-weight:700;padding:11px 12px;border-radius:10px;border:2px solid #cdbb9b;background:#fffaf0;color:var(--tinta)}
+.agora{font-family:var(--body);font-size:10.5px;font-weight:800;background:var(--folha2);color:#10200a;border-radius:99px;padding:2px 7px;vertical-align:3px;letter-spacing:.04em;text-transform:uppercase}
 .vazio{font-size:13.5px;color:var(--muted);line-height:1.5;background:var(--carvao2);border:2px dashed var(--linha);border-radius:12px;padding:12px;list-style:none}
 .nota-teste{font-size:12px;color:var(--muted);line-height:1.45;margin:10px 0 0}
 .nota-teste a{font-weight:700;display:inline-block;padding:11px 0}
@@ -157,7 +162,7 @@ html,body{height:auto;min-height:100%}
 </main>
 </div>
 
-<script src="clube.js?v=3"></script>
+<script src="clube.js?v=4"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), C=window.Clube, esc=C.esc;
@@ -175,12 +180,33 @@ const CORES={torre:'#3a2216',chapa:'#1f2326',palavra:'#1e2c22',motoboy:'#2c1a14'
 
 /* ---------- mesa ---------- */
 let addAberto=false;
+function telaEscolha(el,e){
+  const nomes=e.turma.nomes.length ? e.turma.nomes.join(', ') : 'outra pessoa';
+  const min=Math.max(1,Math.round((Date.now()-e.turma.ativo)/60000));
+  el.innerHTML=`<form class="mesa-in" id="fEsc">
+    <h2>A Mesa ${e.mesa} já tem uma turma jogando</h2>
+    <p>Turma de <b>${esc(nomes)}</b>, desde as ${C.hora(e.turma.inicio)}. A última jogada foi há ${min} min. Você está com eles?</p>
+    <label for="iNomeE" class="campo1">Seu apelido<input id="iNomeE" maxlength="16" required placeholder="ex.: Leo" value="${esc(C.perfil.nome)}"></label>
+    <div class="duas"><button class="btn" type="submit" data-t="minha">Sou dessa turma</button><button class="btn sec" type="submit" data-t="nova">Somos um grupo novo</button></div>
+    <span class="dica">Grupo novo começa com o placar da mesa zerado. A turma anterior continua valendo no placar da noite.</span>
+  </form>`;
+  let tipo='minha';
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ tipo=b.dataset.t; });
+  $('fEsc').onsubmit=ev=>{ ev.preventDefault(); const r=C.resolverEscolha(tipo,$('iNomeE').value);
+    if(r&&r.m){ C.setModo('valendo'); C.toast(tipo==='nova'?`Turma nova na Mesa ${r.m.mesa}. Placar zerado, valendo!`:`Você entrou na turma da Mesa ${r.m.mesa}.`); }
+    renderTudo(); };
+}
 function renderMesa(){
   const m=C.mesa(), el=$('mesa');
+  const pend=C.escolhaPendente();
+  if(pend){ telaEscolha(el,pend); return; }
   if(!m){
+    const st=C.statusSessao();
+    const aviso = st.motivo==='turma' ? `<p class="aviso-turma">Sua turma na Mesa ${st.m.mesa} foi encerrada: a mesa foi fechada no caixa ou ficou parada. Pra jogar valendo de novo, entre na mesa onde você está agora.</p>`
+               : st.motivo==='expirou' ? `<p class="aviso-turma">Sua sessão na Mesa ${st.m.mesa} terminou. Entre de novo pela mesa onde você está.</p>` : '';
     el.innerHTML=`<form class="mesa-in" id="fMesa">
-      <h2>Tá na Müller?</h2>
-      <p>Escaneie o QR da mesa ou digite o número. Cada partida vale nota de 0 a 1000 pro placar da noite: você contra a sua mesa, e a sua mesa contra as outras.</p>
+      <h2>Tá na Müller?</h2>${aviso}
+      <p>Escaneie o QR da mesa ou digite o número. Cada partida vale nota de 0 a 1000 pro placar da noite: você contra a sua turma, e a sua mesa contra as outras.</p>
       <div class="campos">
         <label for="iMesa">Mesa nº<input id="iMesa" inputmode="numeric" pattern="[0-9]*" maxlength="3" required placeholder="7"></label>
         <label for="iNome">Seu apelido<input id="iNome" maxlength="16" required placeholder="ex.: Leo" value="${esc(C.perfil.nome)}"></label>
@@ -188,12 +214,14 @@ function renderMesa(){
       <button class="btn" type="submit">Entrar na mesa</button>
       <span class="dica">Só quer passar o tempo? Escolha um jogo abaixo e jogue por diversão.</span>
     </form>`;
-    $('fMesa').onsubmit=e=>{ e.preventDefault(); const r=C.entrarMesa($('iMesa').value,$('iNome').value); if(r){ C.setModo('valendo'); C.toast(`Você está na Mesa ${r.mesa}. Valendo!`); renderTudo(); } };
+    $('fMesa').onsubmit=e=>{ e.preventDefault(); const r=C.entrarMesa($('iMesa').value,$('iNome').value);
+      if(r&&r.escolher){ try{ sessionStorage.setItem('clube_escolher',JSON.stringify(r.escolher)); }catch(x){} renderMesa(); }
+      else if(r&&r.m){ C.setModo('valendo'); C.toast(`Você está na Mesa ${r.m.mesa}. Valendo!`); renderTudo(); } };
     return;
   }
   const fim=C.fimSessao();
   el.innerHTML=`<div class="mesa-on">
-    <div class="mesa-top"><b>Mesa ${m.mesa}</b><span>Valendo até ${hhmm(fim)}<br>placar zera no fim da noite</span></div>
+    <div class="mesa-top"><b>Mesa ${m.mesa}</b><span>Turma das ${C.hora(m.turmaInicio)}<br>valendo até ${hhmm(fim)}</span></div>
     <div class="gente" role="group" aria-label="Quem está jogando neste celular">
       ${m.jogadores.map(j=>`<button type="button" data-j="${j.id}" aria-pressed="${j.id===m.atual}">${esc(j.nome)}</button>`).join('')}
       <button type="button" class="mais" id="btnMais">+ pessoa</button>
@@ -213,21 +241,21 @@ let aba=null;
 async function renderPlacar(){
   const m=C.mesa(), eu=C.jogadorAtual();
   if(!aba || (aba==='mesa'&&!m)) aba = m ? 'mesa' : 'casa';
-  $('tabs').innerHTML=(m?`<button role="tab" aria-selected="${aba==='mesa'}" data-a="mesa">Mesa ${m.mesa}</button>`:'')+`<button role="tab" aria-selected="${aba==='casa'}" data-a="casa">Mesas da casa</button>`;
+  $('tabs').innerHTML=(m?`<button role="tab" aria-selected="${aba==='mesa'}" data-a="mesa">Minha turma</button>`:'')+`<button role="tab" aria-selected="${aba==='casa'}" data-a="casa">Mesas da noite</button>`;
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ aba=b.dataset.a; renderPlacar(); });
   const p=await C.placar();
-  $('placarSub').textContent = `${p.jogadores.length} jogando · ${p.mesas.length} mesa${p.mesas.length===1?'':'s'}`;
+  $('placarSub').textContent = `${p.jogadores.length} jogando · ${p.mesas.length} turma${p.mesas.length===1?'':'s'}`;
   if(aba==='mesa'){
-    const meus=p.jogadores.filter(j=>j.mesa===m.mesa);
-    const pos=p.mesas.findIndex(x=>x.mesa===m.mesa);
+    const meus=p.jogadores.filter(j=>j.mesa===m.mesa && j.turma===m.turma);
+    const pos=p.mesas.findIndex(x=>x.turma===m.turma);
     $('rank').innerHTML = meus.length ? meus.map((j,i)=>`<li class="${eu&&j.jogador===eu.id?'eu':''}"><span class="pos">${i+1}</span>
       <span class="nm"><b>${esc(j.nome)}</b><span class="notas">${C.JOGOS_RANK.map(g=>`<span class="${j.notas[g]?'':'zero'}">${C.JOGOS[g].curto} ${j.notas[g]||'–'}</span>`).join('')}</span></span>
       <span class="pts">${fmt(j.total)}<small>de 4.000</small></span></li>`).join('')
-      + (pos>=0?`<li class="vazio">A Mesa ${m.mesa} está em <b style="color:var(--brioche)">${pos+1}º lugar</b> na casa, com média ${fmt(p.mesas[pos].media)}.</li>`:'')
-      : `<li class="vazio">Ninguém da Mesa ${m.mesa} jogou valendo ainda. Escolha um jogo abaixo: a primeira nota já coloca a mesa no placar.</li>`;
+      + (pos>=0?`<li class="vazio">Sua turma da Mesa ${m.mesa} está em <b style="color:var(--brioche)">${pos+1}º lugar</b> na noite, com média ${fmt(p.mesas[pos].media)}.</li>`:'')
+      : `<li class="vazio">Ninguém da sua turma jogou valendo ainda. Escolha um jogo abaixo: a primeira nota já coloca a turma no placar da noite.</li>`;
   } else {
-    $('rank').innerHTML = p.mesas.length ? p.mesas.map((x,i)=>`<li class="${m&&x.mesa===m.mesa?'eu':''}"><span class="pos">${i+1}</span>
-      <span class="nm"><b>Mesa ${x.mesa}</b><small>${x.jogadores} jogando · craque: ${esc(x.craque.nome)} (${fmt(x.craque.total)})</small></span>
+    $('rank').innerHTML = p.mesas.length ? p.mesas.map((x,i)=>`<li class="${m&&x.turma===m.turma?'eu':''}"><span class="pos">${i+1}</span>
+      <span class="nm"><b>Mesa ${x.mesa} · ${x.hora}${x.ativa?' <span class="agora">agora</span>':''}</b><small>${x.jogadores} na turma · craque: ${esc(x.craque.nome)} (${fmt(x.craque.total)})</small></span>
       <span class="pts">${fmt(x.media)}<small>média</small></span></li>`).join('')
       : `<li class="vazio">Nenhuma mesa pontuou ainda nesta noite. A primeira a jogar já sai na frente.</li>`;
   }

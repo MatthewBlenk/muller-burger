@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="clube.css?v=3">
+<link rel="stylesheet" href="clube.css?v=4">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* Telão 16:9 — tudo em vw/vh pra escalar em qualquer TV */
@@ -72,10 +72,10 @@ html,body{height:100%;overflow:hidden;background:#0d0b09}
     <div class="box"><h2>Melhor nota em cada jogo</h2><div class="melhores" id="melhores"></div></div>
     <div class="box entrar"><div id="qr"></div><div><h2>Entre na disputa</h2><p>Escaneie o QR code da <b>sua mesa</b>, escolha um jogo e jogue valendo. Cada jogo vale até 1000 pontos.</p></div></div>
   </div>
-  <div class="rodape"><span id="end"></span><span id="modoTxt"></span></div>
+  <div class="rodape"><span id="end"></span><span><span id="modoTxt"></span> · <a href="caixa.html" target="_blank" rel="noopener" style="color:inherit">caixa</a></span></div>
 </div>
 
-<script src="clube.js?v=3"></script>
+<script src="clube.js?v=4"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), C=window.Clube, esc=C.esc;
@@ -86,12 +86,12 @@ let ultimo={};
 /* demonstração: mesas simuladas em memória, claramente marcadas, nada é gravado */
 const NOMES=['Ana','Beto','Carol','Duda','Edu','Fê','Gabi','Hugo','Iara','Juca','Lia','Mau','Nina','Otto','Pri','Rafa','Sol','Téo','Vivi','Zé'];
 let D=null;
-function demoInit(){ D=[]; [3,5,8,11,14,17].forEach((mesa,mi)=>{ const n=1+((mi*3)%4); for(let i=0;i<n;i++) D.push({jogador:'d'+mesa+i, nome:NOMES[(mi*4+i)%NOMES.length], mesa, notas:{}}); }); demoPasso(); demoPasso(); }
+function demoInit(){ D=[]; [3,5,8,11,14,17].forEach((mesa,mi)=>{ const n=1+((mi*3)%4); for(let i=0;i<n;i++) D.push({jogador:'d'+mesa+i, nome:NOMES[(mi*4+i)%NOMES.length], mesa, turma:'t'+mesa, hora:['19:10','19:35','20:05','20:20','20:50','21:15'][mi], ativa:mi>1, notas:{}}); }); demoPasso(); demoPasso(); }
 function demoPasso(){ const j=D[Math.floor(Math.random()*D.length)], g=C.JOGOS_RANK[Math.floor(Math.random()*4)]; j.notas[g]=Math.max(j.notas[g]||0, 250+Math.floor(Math.random()*720)); }
 function montarDemo(){
   const jogadores=D.map(l=>({...l,total:C.JOGOS_RANK.reduce((s,g)=>s+(l.notas[g]||0),0)})).filter(j=>j.total>0).sort((a,b)=>b.total-a.total);
-  const pm={}; jogadores.forEach(j=>(pm[j.mesa]||(pm[j.mesa]=[])).push(j));
-  const mesas=Object.entries(pm).map(([m,js])=>({mesa:+m,media:Math.round(js.reduce((s,j)=>s+j.total,0)/js.length),jogadores:js.length,craque:js[0]})).sort((a,b)=>b.media-a.media);
+  const pm={}; jogadores.forEach(j=>(pm[j.turma]||(pm[j.turma]=[])).push(j));
+  const mesas=Object.values(pm).map(js=>({mesa:js[0].mesa,turma:js[0].turma,hora:js[0].hora,ativa:js[0].ativa,media:Math.round(js.reduce((s,j)=>s+j.total,0)/js.length),jogadores:js.length,craque:js[0]})).sort((a,b)=>b.media-a.media);
   const destaques={}; C.JOGOS_RANK.forEach(g=>{ const b=jogadores.filter(j=>j.notas[g]).sort((a,b)=>b.notas[g]-a.notas[g])[0]; if(b) destaques[g]={nome:b.nome,mesa:b.mesa,nota:b.notas[g]}; });
   return {jogadores,mesas,destaques};
 }
@@ -104,14 +104,14 @@ async function render(){
     $('mesas').innerHTML=`<div class="vazio">Nenhuma mesa pontuou ainda nesta noite.<br>A primeira que jogar já aparece aqui no topo.<br><button id="btnDemo">Ver uma demonstração</button></div>`;
     $('btnDemo').onclick=()=>{ demo=true; demoInit(); render(); };
   } else {
-    $('mesas').innerHTML=p.mesas.slice(0,8).map((m,i)=>{ const mudou=ultimo[m.mesa]!=null && ultimo[m.mesa]!==m.media;
+    $('mesas').innerHTML=p.mesas.slice(0,8).map((m,i)=>{ const mudou=ultimo[m.turma]!=null && ultimo[m.turma]!==m.media;
       return `<div class="mesa${i===0?' p1':''}${mudou?' flash':''}"><span class="pos">${i+1}º</span>
-        <span class="num">Mesa ${m.mesa}<small>${m.jogadores} jogando</small></span>
+        <span class="num">Mesa ${m.mesa}<small>turma das ${m.hora} · ${m.jogadores} jogando${m.ativa?' · <b style="color:#9fe07a">agora</b>':''}</small></span>
         <span><span class="barra"><i style="width:${(m.media/max*100).toFixed(1)}%"></i></span><div class="craque">craque: <b>${esc(m.craque.nome)}</b> · ${fmt(m.craque.total)}</div></span>
         <span class="media">${fmt(m.media)}<small>média</small></span></div>`; }).join('');
     setTimeout(()=>document.querySelectorAll('.mesa.flash').forEach(e=>e.classList.remove('flash')),900);
   }
-  ultimo={}; p.mesas.forEach(m=>ultimo[m.mesa]=m.media);
+  ultimo={}; p.mesas.forEach(m=>ultimo[m.turma]=m.media);
   const c=p.jogadores[0];
   $('craque').innerHTML = c ? `<div class="craque-noite"><div><div class="nome">${esc(c.nome)}</div><small>Mesa ${c.mesa} · ${C.JOGOS_RANK.filter(g=>c.notas[g]).length} de 4 jogos</small></div><div class="tot">${fmt(c.total)}</div></div>` : `<small style="font-size:1.1vw;color:var(--muted)">Ainda ninguém. Vai ser você?</small>`;
   $('melhores').innerHTML = C.JOGOS_RANK.map(g=>{ const d=p.destaques[g]; return `<div><span>${C.JOGOS[g].nome}</span>${d?`<b>${esc(d.nome)} <small style="color:var(--muted);font-size:.9vw">Mesa ${d.mesa}</small></b><em>${d.nota}</em>`:'<b style="color:var(--muted)">–</b>'}</div>`; }).join('');

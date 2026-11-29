@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Caixa · Mesas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="clube.css?v=4">
+<style>
+html,body{height:auto;min-height:100%}
+.app{height:auto;min-height:100vh;overflow:visible}
+.pagina{display:flex;flex-direction:column;gap:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1{font-family:var(--display);font-weight:400;font-size:28px;margin:0;color:var(--brioche)}
+.sub{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.lista{display:flex;flex-direction:column;gap:10px}
+.mesa{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--carvao2);border:2px solid var(--linha);border-radius:14px;padding:14px}
+.mesa .n{font-family:var(--display);font-size:34px;line-height:1;color:var(--creme);min-width:2.2ch;text-align:center}
+.mesa b{display:block;font-size:15px}
+.mesa small{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+.mesa button{border:0;border-radius:12px;background:var(--perigo);color:#fff;font-weight:800;font-size:15px;min-height:48px;padding:0 16px}
+.vazio{color:var(--muted);font-size:14.5px;line-height:1.5;border:2px dashed var(--linha);border-radius:14px;padding:16px}
+.manual{display:flex;gap:8px;align-items:flex-end}
+.manual label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted);flex:1}
+.manual input{font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:10px;border:2px solid var(--linha);background:#1d1a17;color:var(--creme);width:100%}
+.manual button{border:0;border-radius:10px;background:var(--creme);color:var(--tinta);font-weight:800;min-height:48px;padding:0 16px}
+.nota{font-size:12.5px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app"><main class="pagina">
+  <h1>Caixa · mesas jogando</h1>
+  <p class="sub">Fechou a comanda? Toque em <b>Fechar</b>. Quem escanear essa mesa depois começa uma turma nova, com o placar zerado. A turma que saiu continua no placar da noite.</p>
+  <div class="lista" id="lista"></div>
+  <form class="manual" id="fManual">
+    <label for="iMesa">Fechar outra mesa<input id="iMesa" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="nº" required></label>
+    <button type="submit">Fechar</button>
+  </form>
+  <p class="nota" id="nota"></p>
+</main></div>
+<script src="clube.js?v=4"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), C=window.Clube, esc=C.esc;
+let ultimaAssinatura='';
+function render(forcar){
+  const a=C.turmasAtivas();
+  /* só redesenha quando algo mudou (nomes, mesas ou o minuto), pra o botão não sumir debaixo do dedo */
+  const assin=JSON.stringify(a.map(x=>[x.mesa,x.turma.id,x.turma.nomes,Math.round((Date.now()-x.turma.ativo)/60000)]));
+  if(!forcar && assin===ultimaAssinatura) return; ultimaAssinatura=assin;
+  $('lista').innerHTML = a.length ? a.map(x=>{ const t=x.turma, min=Math.max(0,Math.round((Date.now()-t.ativo)/60000));
+    return `<div class="mesa"><span class="n">${x.mesa}</span><span><b>${t.nomes.length?esc(t.nomes.join(', ')):'Sem nomes ainda'}</b><small>Turma desde ${C.hora(t.inicio)} · última jogada há ${min} min</small></span><button data-m="${x.mesa}">Fechar</button></div>`; }).join('')
+    : `<div class="vazio">Nenhuma mesa jogando agora. As mesas aparecem aqui quando alguém escaneia o QR.</div>`;
+  $('lista').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ C.fecharMesa(b.dataset.m); C.toast(`Mesa ${b.dataset.m} fechada.`); render(true); });
+}
+$('fManual').onsubmit=e=>{ e.preventDefault(); const n=parseInt($('iMesa').value,10); if(n>0){ C.fecharMesa(n); C.toast(`Mesa ${n} fechada.`); $('iMesa').value=''; render(true); } };
+$('nota').textContent = C.online ? `Mesas sem jogada há ${C.CFG.turmaInativaMin} min também se encerram sozinhas.`
+  : `Modo teste: esta tela enxerga as mesas abertas neste navegador. Com o servidor ligado, enxerga todos os celulares da casa. Mesas sem jogada há ${C.CFG.turmaInativaMin} min se encerram sozinhas.`;
+render(); C.aoMudar(render); setInterval(render, 15000);
+</script>
+</body>
+</html>
