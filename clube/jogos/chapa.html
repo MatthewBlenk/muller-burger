@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#161412">
+<title>Chapa da Parrilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../clube.css?v=3">
+<style>
+#cv{position:absolute;inset:0;display:block}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:8px;pointer-events:none;
+  padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.hud .back{pointer-events:auto}
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow .grow{flex:1}
+.timer{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;color:var(--creme);text-shadow:0 2px 0 #000}
+.timer.low{color:var(--brasa)}
+.score{font-family:var(--display);font-size:22px;color:var(--brioche);text-shadow:0 2px 0 #000;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.strikes{display:flex;gap:4px}
+.strikes i{width:18px;height:18px;border-radius:50%;background:#3d3530;border:2px solid #5a4a38}
+.strikes i.on{background:#1c0f08;border-color:var(--perigo);box-shadow:0 0 8px rgba(226,65,47,.6)}
+.trilho{display:flex;gap:6px;min-height:86px;align-items:flex-start;position:relative}
+.trilho::before{content:"";position:absolute;left:-12px;right:-12px;top:-2px;height:4px;background:#5a5f64;border-radius:2px}
+.tk{flex:0 0 calc((100% - 12px)/3);background:var(--creme);color:var(--tinta);border-radius:3px 3px 0 0;padding:7px 8px 8px;position:relative;box-shadow:0 6px 12px rgba(0,0,0,.45);animation:tkin .35s cubic-bezier(.2,1.4,.4,1)}
+.tk::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:radial-gradient(circle at 5px 8px,transparent 4px,var(--creme) 4.5px) repeat-x;background-size:10px 8px}
+@keyframes tkin{from{transform:translateY(-30px);opacity:0}}
+.tk .mesa{font-size:10px;font-weight:800;letter-spacing:.12em;color:#9a7b55}
+.tk .q{display:flex;gap:3px;margin:4px 0}
+.tk .q i{width:16px;height:16px;border-radius:50%;background:#7d4629;border:2px solid #4c2615}
+.tk .q i.feito{background:var(--folha2);border-color:#4f7a26}
+.tk .pt{font-weight:800;font-size:13px;line-height:1.1}
+.tk .pt.bem{color:#6b2a10}
+.tk .pac{height:4px;background:#e3d2b1;border-radius:2px;margin-top:6px;overflow:hidden}
+.tk .pac b{display:block;height:100%;background:var(--folha);transition:width .2s linear}
+.tk.pressa .pac b{background:var(--perigo)}
+.legenda{display:flex;gap:12px;justify-content:center;font-size:11.5px;font-weight:700;color:var(--muted)}
+.legenda span{display:flex;gap:5px;align-items:center}
+.legenda i{width:12px;height:12px;border-radius:3px}
+.how{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.how li{background:#eadcc0;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4}
+@media (max-height:720px){.how{gap:5px}.how li{padding:6px 9px;font-size:13px;line-height:1.35}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="cv"></canvas>
+
+  <div class="hud" id="hud" hidden>
+    <div class="hrow">
+      <a class="back" href="../index.html">‹ Clube</a>
+      <div class="strikes" id="strikes" aria-label="Erros"></div>
+      <span class="grow"></span>
+      <span class="timer" id="timer">90</span>
+      <span class="score" id="score">0</span>
+    </div>
+    <div class="trilho" id="trilho" aria-live="polite"></div>
+    <div class="legenda"><span><i style="background:#5cbf3a"></i>Ao ponto</span><span><i style="background:#8a4a1c"></i>Bem passado</span><span><i style="background:#1c0f08;border:1px solid #e2412f"></i>Queimou</span></div>
+  </div>
+
+  <section class="screen dim" id="scrIni">
+    <div class="topbar"><a class="back" href="../index.html">‹ Clube</a></div>
+    <div class="card overlay-center">
+      <div class="eyebrow">Jogo de agilidade · 90 segundos</div>
+      <h2>Chapa da Parrilla</h2>
+      <p>Sexta à noite, casa cheia. Os pedidos chegam na comanda e cada burger de 180 g precisa sair do jeito que a mesa pediu.</p>
+      <ul class="how">
+        <li><b>Toque na grelha vazia</b> pra colocar um burger.</li>
+        <li><b>Toque no burger</b> quando o anel chegar na faixa: a 1ª vez vira, a 2ª serve.</li>
+        <li>Faixa <b style="color:#3f8a24">verde = ao ponto</b>, <b style="color:#6b2a10">marrom = bem passado</b>. Sirva como a comanda pede.</li>
+        <li>No centro a brasa é mais forte. <b>3 queimados ou mesas perdidas</b> e a parrilla fecha.</li>
+      </ul>
+      <div id="modo1"></div>
+      <button class="btn" id="btnStart">Acender a parrilla</button>
+    </div>
+  </section>
+
+  <section class="screen dim" id="scrFim" hidden>
+    <div class="card overlay-center">
+      <div class="eyebrow" id="fEy">Fim de turno</div>
+      <h2 id="fTit">Parrilla fechada</h2>
+      <div class="big-num" id="fScore">0</div>
+      <div class="stats" id="fStats"></div>
+      <div id="fClube"></div>
+      <a class="cta" target="_blank" rel="noopener" id="fCta"><small>Esse é feito na parrilla de verdade</small><strong>Peça o Müller Parrilla →</strong></a>
+      <div id="modo2"></div>
+      <button class="btn" id="btnAgain">Mais um turno</button>
+      <div class="row"><button class="btn sec" id="btnShare">Desafiar</button><a class="btn sec" href="../index.html">Clube</a></div>
+    </div>
+  </section>
+</div>
+
+<script src="../clube.js?v=3"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const app=$('app'), cv=$('cv'), ctx=cv.getContext('2d');
+const W=420; let H=800, S=1, DPR=1;
+const TAU=Math.PI*2;
+const PONTO=[.62,.80], BEM=[.82,.96];
+const MESAS=['Mesa 2','Mesa 4','Mesa 7','Balcão','Delivery','Mesa 9','Varanda','Mesa 12'];
+
+let G=null, T=0, AC=null;
+function snd(f,d,type='sine',v=.12,slide){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(e){} }
+function sizzle(v=.08){ try{ if(!AC) return; const n=AC.sampleRate*.35,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0); for(let i=0;i<n;i++) c[i]=(Math.random()*2-1)*(1-i/n); const s=AC.createBufferSource(); s.buffer=b; const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=2800; const g=AC.createGain(); g.gain.value=v; s.connect(f).connect(g).connect(AC.destination); s.start(); }catch(e){} }
+
+/* ---------- grelha: 6 lugares, centro mais quente ---------- */
+let slots=[];
+function layout(){
+  const top=Math.max(H*.36, 260), bottom=H-60, rows=3, cols=2;
+  const gh=bottom-top, cellH=gh/rows, cellW=(W-40)/cols;
+  const old=slots.map(s=>s.b);
+  slots=[];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const heat = r===1 ? 1.22 : 1;
+    slots.push({x:20+cellW*(c+.5), y:top+cellH*(r+.5), r:Math.min(cellW,cellH)*.33, heat, b:null});
+  }
+  old.forEach((b,i)=>{ if(slots[i]) slots[i].b=b; });
+}
+function resize(){ const r=app.getBoundingClientRect(); S=r.width/W; H=r.height/S; DPR=Math.min(2,devicePixelRatio||1); cv.width=r.width*DPR; cv.height=r.height*DPR; cv.style.width=r.width+'px'; cv.style.height=r.height+'px'; layout(); }
+window.addEventListener('resize',resize);
+
+/* ---------- partida ---------- */
+function start(){
+  G={t:90, score:0, strikes:0, tickets:[], nextTk:1.2, served:0, noPonto:0, perfeitos:0, mesasOk:0, perdidas:0, fx:[], float:[], fim:false, id:0};
+  slots.forEach(s=>s.b=null);
+  $('scrIni').hidden=true; $('scrFim').hidden=true; $('hud').hidden=false;
+  snd(300,.2,'triangle',.1,600); hud(); renderTickets();
+}
+function cookTime(){ return 5.2 - Math.min(1.4,(90-G.t)/60); }
+function addTicket(){
+  const el=90-G.t, n = Math.random()<Math.min(.55,.15+el/150) ? (Math.random()<.35?3:2) : 1;
+  const bem = Math.random()<.32;
+  G.tickets.push({id:++G.id, mesa:MESAS[(G.id-1)%MESAS.length], n, feitos:0, tipo:bem?'bem':'ponto', pac:1, dur: 26 - Math.min(8,el/9) + n*4});
+  renderTickets(); snd(880,.08,'sine',.06); setTimeout(()=>snd(1180,.1,'sine',.05),90);
+}
+function renderTickets(){
+  $('trilho').innerHTML=G.tickets.slice(0,3).map(t=>`<div class="tk${t.pac<.3?' pressa':''}" data-id="${t.id}"><div class="mesa">${t.mesa}</div>
+    <div class="q">${Array.from({length:t.n},(_,i)=>`<i class="${i<t.feitos?'feito':''}"></i>`).join('')}</div>
+    <div class="pt ${t.tipo==='bem'?'bem':''}">${t.tipo==='bem'?'Bem passado':'Ao ponto'}</div><div class="pac"><b style="width:${t.pac*100}%"></b></div></div>`).join('');
+}
+function hud(){
+  $('score').textContent=G.score;
+  const tt=Math.ceil(G.t); $('timer').textContent=tt; $('timer').classList.toggle('low',tt<=10);
+  $('strikes').innerHTML=[0,1,2].map(i=>`<i class="${i<G.strikes?'on':''}"></i>`).join('');
+}
+function floatTxt(txt,x,y,col='#f6ead2',size=20){ G.float.push({txt,x,y,col,size,life:1}); }
+function strike(msg,x,y){ G.strikes++; floatTxt(msg,x,y,'#ff8b6b',22); snd(200,.35,'sawtooth',.09,80); try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){} hud(); if(G.strikes>=3) fim(); }
+function zona(p){ return p>=PONTO[0]&&p<=PONTO[1]?'ponto' : p>=BEM[0]&&p<=BEM[1]?'bem' : p<PONTO[0]?'cru':'passou'; }
+
+function tap(x,y){
+  if(!G||G.fim) return;
+  const s=slots.find(s=>Math.hypot(s.x-x,s.y-y)<s.r*1.35); if(!s) return;
+  if(!s.b){ s.b={lado:0, pA:0, pB:0, viradaBoa:false, fumo:0}; sizzle(.1); snd(140,.12,'sine',.18,70); return; }
+  const b=s.b;
+  if(b.lado===0){
+    const z=zona(b.pA); b.viradaBoa = z==='ponto'||z==='bem'; b.lado=1; sizzle(.06);
+    floatTxt(b.viradaBoa?'Virada no ponto':(z==='cru'?'Virou cedo':'Virou tarde'), s.x, s.y-s.r-10, b.viradaBoa?'#bff08f':'#ffcf9b', 17);
+    if(b.viradaBoa){ G.score+=10; snd(660,.08,'triangle',.08); }
+    hud(); return;
+  }
+  // servir
+  const z=zona(b.pB);
+  if(z==='cru'){ floatTxt('Ainda cru!', s.x, s.y-s.r-10, '#ffcf9b', 18); snd(260,.12,'square',.05); return; }
+  const tk=G.tickets.find(t=>t.tipo===z && t.feitos<t.n);
+  s.b=null;
+  if(!tk){ floatTxt(z==='passou'?'Passou do ponto':'Ninguém pediu assim', s.x, s.y-s.r-10, '#ffcf9b', 17); G.score=Math.max(0,G.score-20); snd(220,.2,'triangle',.07,150); hud(); return; }
+  tk.feitos++; G.served++;
+  let pts=100; if(b.viradaBoa){ pts+=50; G.perfeitos++; G.noPonto++; }
+  G.score+=pts; floatTxt('+'+pts, s.x, s.y-s.r-10, '#ffd36b', 22);
+  for(let i=0;i<14;i++){ const a=Math.random()*TAU; G.fx.push({x:s.x,y:s.y,vx:Math.cos(a)*140,vy:Math.sin(a)*140-60,life:.6,col:['#ffd36b','#ff9a3c','#fff2c4'][i%3]}); }
+  snd(660,.1,'triangle',.1); setTimeout(()=>snd(990,.12,'triangle',.08),70);
+  if(tk.feitos>=tk.n){ const bonus=50+Math.round(tk.pac*80); G.score+=bonus; G.mesasOk++; G.tickets=G.tickets.filter(t=>t!==tk); floatTxt(`${tk.mesa} servida +${bonus}`, W/2, H*.33, '#9fe07a', 20); snd(784,.15,'triangle',.1); }
+  renderTickets(); hud();
+}
+
+function update(dt){
+  T+=dt; if(!G||G.fim) return;
+  G.t-=dt; if(G.t<=0){ G.t=0; hud(); fim(); return; }
+  G.nextTk-=dt; if(G.nextTk<=0){ if(G.tickets.length<3) addTicket(); G.nextTk = Math.max(3.4, 7.5-(90-G.t)/18) + Math.random()*1.5; }
+  if(G.tickets.length===0 && G.nextTk>1.5) G.nextTk=1.5;
+  let changed=false;
+  G.tickets.forEach(t=>{ const old=t.pac; t.pac-=dt/t.dur; if((old>=.3)!==(t.pac>=.3)) changed=true; });
+  const exp=G.tickets.filter(t=>t.pac<=0);
+  if(exp.length){ G.tickets=G.tickets.filter(t=>t.pac>0); exp.forEach(()=>{ G.perdidas++; strike('A mesa foi embora!', W/2, H*.33); }); changed=true; }
+  if(changed||Math.random()<.2) renderTickets();
+  const ct=cookTime();
+  slots.forEach(s=>{ const b=s.b; if(!b) return;
+    const k=dt/ct*s.heat;
+    if(b.lado===0) b.pA+=k; else b.pB+=k;
+    const p = b.lado===0?b.pA:b.pB;
+    if(p>1.04){ s.b=null; strike('Queimou!', s.x, s.y-s.r-10); for(let i=0;i<10;i++) G.fx.push({x:s.x+(Math.random()-.5)*s.r,y:s.y,vx:(Math.random()-.5)*30,vy:-60-Math.random()*60,life:1.2,col:'rgba(60,60,60,.7)',big:1}); }
+  });
+  hud();
+  G.fx.forEach(p=>{ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(!p.big) p.vy+=300*dt; }); G.fx=G.fx.filter(p=>p.life>0);
+  G.float.forEach(f=>{ f.life-=dt*.8; f.y-=36*dt; }); G.float=G.float.filter(f=>f.life>0);
+}
+
+/* ---------- desenho ---------- */
+function lerpC(a,b,t){ const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)), pb=b.match(/\w\w/g).map(h=>parseInt(h,16)); return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+function corCarne(p){ if(p<.55) return lerpC('c45a63','a0523e',p/.55); if(p<.85) return lerpC('a0523e','6a3820',(p-.55)/.3); if(p<1) return lerpC('6a3820','3a1d0e',(p-.85)/.15); return '#1c0f08'; }
+function arc(x,y,r,a0,a1,col,lw){ ctx.beginPath(); ctx.arc(x,y,r,-Math.PI/2+a0*TAU,-Math.PI/2+a1*TAU); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke(); }
+function draw(){
+  ctx.setTransform(S*DPR,0,0,S*DPR,0,0);
+  // fundo: madeira escura e parede de tijolo
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1d1814'); g.addColorStop(1,'#120f0c'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.025)'; for(let y=0;y<H;y+=22) for(let x=(y/22%2)*24;x<W;x+=48) ctx.fillRect(x,y,44,18);
+  // parrilla
+  const top=slots[0]?slots[0].y-slots[0].r*1.6:H*.4, bot=H-26;
+  ctx.fillStyle='#0b0a09'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(10,top,W-20,bot-top,14) : ctx.rect(10,top,W-20,bot-top); ctx.fill();
+  // brasas por baixo
+  for(let i=0;i<70;i++){ const x=18+((i*53)%(W-36)), y=top+12+((i*97)%(bot-top-24)), f=.5+.5*Math.sin(T*3+i); const isMid=Math.abs(y-(slots[2]?slots[2].y:0))<(slots[0]?slots[0].r*1.4:60);
+    ctx.fillStyle=`rgba(255,${110+Math.round(60*f)},40,${(isMid?.55:.32)*f})`; ctx.beginPath(); ctx.arc(x,y,3+f*3,0,TAU); ctx.fill(); }
+  // barras
+  ctx.strokeStyle='#4a4e53'; ctx.lineWidth=5; ctx.lineCap='round';
+  for(let x=24;x<W-16;x+=19){ ctx.beginPath(); ctx.moveTo(x,top+10); ctx.lineTo(x,bot-10); ctx.stroke(); }
+  ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1.5; for(let x=23;x<W-16;x+=19){ ctx.beginPath(); ctx.moveTo(x,top+10); ctx.lineTo(x,bot-10); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,140,60,.75)'; ctx.font='700 10px Rubik, sans-serif'; ctx.textAlign='left'; ctx.fillText('BRASA FORTE', 22, slots[2]?slots[2].y-slots[2].r-10:0);
+  // lugares
+  slots.forEach(s=>{
+    const b=s.b;
+    if(!b){ ctx.strokeStyle='rgba(246,234,210,.18)'; ctx.setLineDash([6,7]); ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='rgba(246,234,210,.35)'; ctx.font='800 26px Rubik, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('+',s.x,s.y+1); ctx.textBaseline='alphabetic'; return; }
+    const p = b.lado===0?b.pA:b.pB;
+    // anel: fundo, faixas, progresso
+    const rr=s.r+11;
+    arc(s.x,s.y,rr,0,1,'rgba(255,255,255,.12)',7);
+    arc(s.x,s.y,rr,PONTO[0],PONTO[1],'#5cbf3a',7);
+    arc(s.x,s.y,rr,BEM[0],BEM[1],'#8a4a1c',7);
+    arc(s.x,s.y,rr,BEM[1],1,'#e2412f',7);
+    arc(s.x,s.y,rr,0,Math.min(1,p),'rgba(255,248,230,.95)',3);
+    const a=-Math.PI/2+Math.min(1,p)*TAU; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(s.x+Math.cos(a)*rr,s.y+Math.sin(a)*rr,5,0,TAU); ctx.fill();
+    // carne vista de cima
+    const visivel = b.lado===0 ? corCarne(b.pA*.35) : corCarne(b.pA);
+    ctx.save(); ctx.translate(s.x,s.y);
+    ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(3,5,s.r,s.r*.95,0,0,TAU); ctx.fill();
+    ctx.fillStyle=visivel; ctx.beginPath(); for(let i=0;i<=24;i++){ const an=i/24*TAU, rad=s.r*(1+Math.sin(i*2.7)*.035); i?ctx.lineTo(Math.cos(an)*rad,Math.sin(an)*rad):ctx.moveTo(Math.cos(an)*rad,Math.sin(an)*rad); } ctx.closePath(); ctx.fill();
+    if(b.lado===1){ ctx.save(); ctx.clip(); ctx.strokeStyle='rgba(20,8,3,.65)'; ctx.lineWidth=5; for(let x=-s.r;x<s.r;x+=14){ ctx.beginPath(); ctx.moveTo(x-10,-s.r); ctx.lineTo(x+10,s.r); ctx.stroke(); } ctx.restore(); }
+    ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(-s.r*.3,-s.r*.35,s.r*.35,s.r*.18,-.5,0,TAU); ctx.fill();
+    // fumaça perto do fim
+    const sm = Math.max(0,(p-.75)*4);
+    for(let i=0;i<3;i++){ const ph=(T*.8+i/3)%1; ctx.fillStyle=`rgba(210,210,210,${(1-ph)*.25*(.3+sm)})`; ctx.beginPath(); ctx.arc(Math.sin(T*2+i)*8, -s.r*.2-ph*s.r*1.6, 6+ph*14, 0, TAU); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle='#f6ead2'; ctx.font='800 11px Rubik, sans-serif'; ctx.textAlign='center';
+    ctx.fillText(b.lado===0?'1º LADO · toque p/ virar':'2º LADO · toque p/ servir', s.x, s.y+s.r+26);
+  });
+  if(G){
+    G.fx.forEach(p=>{ ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6)); ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.big?8:3,0,TAU); ctx.fill(); }); ctx.globalAlpha=1;
+    ctx.textAlign='center';
+    G.float.forEach(f=>{ ctx.globalAlpha=Math.min(1,f.life*1.5); ctx.font=`${f.size}px "Alfa Slab One", Georgia, serif`; ctx.lineWidth=5; ctx.strokeStyle='rgba(20,10,4,.9)'; ctx.strokeText(f.txt,f.x,f.y); ctx.fillStyle=f.col; ctx.fillText(f.txt,f.x,f.y); }); ctx.globalAlpha=1;
+  }
+}
+let last=0; function loop(ts){ const dt=Math.min(.033,(ts-last)/1000||0); last=ts; update(dt); draw(); requestAnimationFrame(loop); }
+
+function fim(){
+  if(G.fim) return; G.fim=true;
+  setTimeout(()=>{
+    const r = Clube.reward('chapa', G.score, {noPonto:G.noPonto});
+    $('fEy').textContent = G.strikes>=3 ? 'A parrilla fechou mais cedo' : 'Fim de turno · 90 segundos';
+    $('fTit').textContent = r.novoRecorde && G.score>0 ? 'Novo recorde na chapa!' : (G.strikes>=3?'Fogo demais!':'Turno encerrado');
+    $('fScore').textContent = G.score;
+    $('fStats').innerHTML = [['Burgers servidos',G.served],['Virados no ponto',G.perfeitos],['Mesas felizes',G.mesasOk],['Recorde',r.recorde]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+    $('fClube').innerHTML = Clube.rewardHTML(r);
+    $('hud').hidden=true; $('scrFim').hidden=false; Clube.seletorModo($('modo2'));
+  }, 700);
+}
+
+cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(); tap((e.clientX-r.left)/S,(e.clientY-r.top)/S); });
+$('btnStart').onclick=start; $('btnAgain').onclick=start;
+$('fCta').href=Clube.CFG.pedidoURL;
+$('btnShare').onclick=()=>Clube.share(`Fiz ${G?G.score:0} pontos na Chapa da Parrilla do Clube da Onça (Müller Burger, Jaguariaíva). Vem bater! ${Clube.CFG.insta}`);
+Clube.seletorModo($('modo1'));
+resize(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

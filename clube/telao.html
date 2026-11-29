@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placar da Noite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="clube.css?v=3">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* Telão 16:9 — tudo em vw/vh pra escalar em qualquer TV */
+html,body{height:100%;overflow:hidden;background:#0d0b09}
+.tv{height:100%;display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto 1fr auto;gap:1.6vw;padding:2.2vw 2.6vw 1.4vw;
+  background:radial-gradient(70% 50% at 20% 0%,rgba(255,120,40,.18),transparent 70%),radial-gradient(60% 60% at 100% 100%,rgba(47,90,58,.35),transparent 70%),#110f0d}
+.topo{grid-column:1/-1;display:flex;align-items:center;gap:1.6vw}
+.marca{font-family:var(--display);font-size:2.4vw;background:#161412;border:.25vw solid var(--brioche);border-radius:.5vw;padding:.2vw 1vw .1vw;box-shadow:0 .4vw 0 #000}
+.topo h1{font-family:var(--display);font-weight:400;font-size:3.4vw;margin:0;color:var(--brioche);line-height:1;flex:1;text-shadow:0 .3vw 0 #5a2a0c}
+.topo h1 small{display:block;font-family:var(--body);font-size:1.15vw;color:var(--muted);font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-shadow:none;margin-top:.4vw}
+.relogio{font-family:var(--display);font-size:2.6vw;color:var(--creme);font-variant-numeric:tabular-nums}
+.demo{background:var(--perigo);color:#fff;font-weight:800;font-size:1vw;letter-spacing:.12em;padding:.4vw .9vw;border-radius:99px}
+
+.mesas{display:flex;flex-direction:column;gap:.75vw;min-height:0}
+.mesa{display:grid;grid-template-columns:4.2vw 9vw 1fr 8vw;gap:1vw;align-items:center;background:#1e1a16;border:.15vw solid #3a332c;border-radius:1vw;padding:.7vw 1.1vw;transition:background .4s,transform .4s}
+.mesa.p1{background:linear-gradient(90deg,#4a2a12,#1e1a16);border-color:var(--brioche)}
+.mesa.flash{background:#5a2a10}
+.mesa .pos{font-family:var(--display);font-size:2.4vw;color:var(--brioche);text-align:center}
+.mesa .num{font-family:var(--display);font-size:2.2vw;line-height:1}
+.mesa .num small{display:block;font-family:var(--body);font-size:.95vw;color:var(--muted);font-weight:700;margin-top:.3vw}
+.mesa .barra{display:block;height:1.6vw;background:#2c2621;border-radius:1vw;overflow:hidden;position:relative}
+.mesa .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--brasa),var(--brioche));border-radius:1vw;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.mesa .craque{font-size:1vw;color:var(--muted);margin-top:.4vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mesa .craque b{color:var(--creme)}
+.mesa .media{font-family:var(--display);font-size:2.4vw;text-align:right;font-variant-numeric:tabular-nums}
+.mesa .media small{display:block;font-family:var(--body);font-size:.85vw;color:var(--muted);font-weight:700}
+.vazio{font-size:1.6vw;color:var(--muted);line-height:1.5;border:.2vw dashed #3a332c;border-radius:1vw;padding:2vw;text-align:center}
+.vazio button{margin-top:1vw;font-size:1.1vw;border:.15vw solid #5a4a38;background:none;color:var(--muted);border-radius:99px;padding:.5vw 1.2vw}
+
+.lado{display:flex;flex-direction:column;gap:1.2vw;min-height:0}
+.box{background:#1e1a16;border:.15vw solid #3a332c;border-radius:1vw;padding:1.1vw 1.3vw}
+.box h2{font-family:var(--display);font-weight:400;font-size:1.5vw;margin:0 0 .7vw;color:var(--brioche)}
+.craque-noite{display:flex;align-items:center;gap:1.2vw}
+.craque-noite .nome{font-family:var(--display);font-size:2.6vw;line-height:1}
+.craque-noite small{font-size:1.05vw;color:var(--muted);font-weight:700}
+.craque-noite .tot{margin-left:auto;font-family:var(--display);font-size:2.8vw;color:var(--brioche)}
+.melhores{display:grid;grid-template-columns:1fr 1fr;gap:.7vw}
+.melhores div{background:#2a241f;border-radius:.7vw;padding:.7vw .9vw}
+.melhores span{display:block;font-size:.85vw;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.melhores b{display:block;font-size:1.3vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.melhores em{font-style:normal;font-family:var(--display);color:var(--brioche);font-size:1.4vw}
+.entrar{display:flex;gap:1.2vw;align-items:center;background:var(--creme);color:var(--tinta);margin-top:auto}
+.entrar h2{color:#8a3a10}
+.entrar p{margin:0;font-size:1.1vw;line-height:1.45}
+#qr{background:#fff;padding:.5vw;border-radius:.5vw;flex:none}
+#qr img,#qr canvas{width:9vw!important;height:9vw!important;display:block}
+.rodape{grid-column:1/-1;display:flex;justify-content:space-between;font-size:1vw;color:var(--muted);font-weight:700}
+@media (max-aspect-ratio:1/1){html,body{overflow:auto}.tv{grid-template-columns:1fr;height:auto}}
+</style>
+</head>
+<body>
+<div class="tv">
+  <div class="topo">
+    <span class="marca">MÜLLER</span>
+    <h1>Placar da Noite<small id="sub">Mesa contra mesa · nota da mesa = média de quem jogou</small></h1>
+    <span class="demo" id="demoTag" hidden>DEMONSTRAÇÃO</span>
+    <span class="relogio" id="relogio">--:--</span>
+  </div>
+  <div class="mesas" id="mesas"></div>
+  <div class="lado">
+    <div class="box"><h2>Craque da noite</h2><div id="craque"></div></div>
+    <div class="box"><h2>Melhor nota em cada jogo</h2><div class="melhores" id="melhores"></div></div>
+    <div class="box entrar"><div id="qr"></div><div><h2>Entre na disputa</h2><p>Escaneie o QR code da <b>sua mesa</b>, escolha um jogo e jogue valendo. Cada jogo vale até 1000 pontos.</p></div></div>
+  </div>
+  <div class="rodape"><span id="end"></span><span id="modoTxt"></span></div>
+</div>
+
+<script src="clube.js?v=3"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), C=window.Clube, esc=C.esc;
+const fmt=n=>Number(n||0).toLocaleString('pt-BR');
+let demo = new URLSearchParams(location.search).has('demo');
+let ultimo={};
+
+/* demonstração: mesas simuladas em memória, claramente marcadas, nada é gravado */
+const NOMES=['Ana','Beto','Carol','Duda','Edu','Fê','Gabi','Hugo','Iara','Juca','Lia','Mau','Nina','Otto','Pri','Rafa','Sol','Téo','Vivi','Zé'];
+let D=null;
+function demoInit(){ D=[]; [3,5,8,11,14,17].forEach((mesa,mi)=>{ const n=1+((mi*3)%4); for(let i=0;i<n;i++) D.push({jogador:'d'+mesa+i, nome:NOMES[(mi*4+i)%NOMES.length], mesa, notas:{}}); }); demoPasso(); demoPasso(); }
+function demoPasso(){ const j=D[Math.floor(Math.random()*D.length)], g=C.JOGOS_RANK[Math.floor(Math.random()*4)]; j.notas[g]=Math.max(j.notas[g]||0, 250+Math.floor(Math.random()*720)); }
+function montarDemo(){
+  const jogadores=D.map(l=>({...l,total:C.JOGOS_RANK.reduce((s,g)=>s+(l.notas[g]||0),0)})).filter(j=>j.total>0).sort((a,b)=>b.total-a.total);
+  const pm={}; jogadores.forEach(j=>(pm[j.mesa]||(pm[j.mesa]=[])).push(j));
+  const mesas=Object.entries(pm).map(([m,js])=>({mesa:+m,media:Math.round(js.reduce((s,j)=>s+j.total,0)/js.length),jogadores:js.length,craque:js[0]})).sort((a,b)=>b.media-a.media);
+  const destaques={}; C.JOGOS_RANK.forEach(g=>{ const b=jogadores.filter(j=>j.notas[g]).sort((a,b)=>b.notas[g]-a.notas[g])[0]; if(b) destaques[g]={nome:b.nome,mesa:b.mesa,nota:b.notas[g]}; });
+  return {jogadores,mesas,destaques};
+}
+
+async function render(){
+  const p = demo ? montarDemo() : await C.placar();
+  $('demoTag').hidden=!demo;
+  const max=Math.max(1000,...p.mesas.map(m=>m.media));
+  if(!p.mesas.length){
+    $('mesas').innerHTML=`<div class="vazio">Nenhuma mesa pontuou ainda nesta noite.<br>A primeira que jogar já aparece aqui no topo.<br><button id="btnDemo">Ver uma demonstração</button></div>`;
+    $('btnDemo').onclick=()=>{ demo=true; demoInit(); render(); };
+  } else {
+    $('mesas').innerHTML=p.mesas.slice(0,8).map((m,i)=>{ const mudou=ultimo[m.mesa]!=null && ultimo[m.mesa]!==m.media;
+      return `<div class="mesa${i===0?' p1':''}${mudou?' flash':''}"><span class="pos">${i+1}º</span>
+        <span class="num">Mesa ${m.mesa}<small>${m.jogadores} jogando</small></span>
+        <span><span class="barra"><i style="width:${(m.media/max*100).toFixed(1)}%"></i></span><div class="craque">craque: <b>${esc(m.craque.nome)}</b> · ${fmt(m.craque.total)}</div></span>
+        <span class="media">${fmt(m.media)}<small>média</small></span></div>`; }).join('');
+    setTimeout(()=>document.querySelectorAll('.mesa.flash').forEach(e=>e.classList.remove('flash')),900);
+  }
+  ultimo={}; p.mesas.forEach(m=>ultimo[m.mesa]=m.media);
+  const c=p.jogadores[0];
+  $('craque').innerHTML = c ? `<div class="craque-noite"><div><div class="nome">${esc(c.nome)}</div><small>Mesa ${c.mesa} · ${C.JOGOS_RANK.filter(g=>c.notas[g]).length} de 4 jogos</small></div><div class="tot">${fmt(c.total)}</div></div>` : `<small style="font-size:1.1vw;color:var(--muted)">Ainda ninguém. Vai ser você?</small>`;
+  $('melhores').innerHTML = C.JOGOS_RANK.map(g=>{ const d=p.destaques[g]; return `<div><span>${C.JOGOS[g].nome}</span>${d?`<b>${esc(d.nome)} <small style="color:var(--muted);font-size:.9vw">Mesa ${d.mesa}</small></b><em>${d.nota}</em>`:'<b style="color:var(--muted)">–</b>'}</div>`; }).join('');
+  $('modoTxt').textContent = demo ? 'Dados simulados para demonstração' : (C.online ? 'Ao vivo' : 'Modo teste: juntando as abas deste navegador');
+}
+function relogio(){ $('relogio').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}); }
+$('end').textContent=`${C.CFG.endereco} · ${C.CFG.horario} · ${C.CFG.insta}`;
+try{ const base=location.href.replace(/telao\.html.*$/,''); new QRCode($('qr'),{text:base+'index.html',width:220,height:220,colorDark:'#161412',colorLight:'#ffffff'}); }catch(e){ $('qr').hidden=true; }
+if(demo) demoInit();
+render(); relogio(); setInterval(relogio,10000);
+C.aoMudar(render);
+setInterval(()=>{ if(demo){ demoPasso(); render(); } else if(C.online) render(); }, demo?2500:6000);
+</script>
+</body>
+</html>

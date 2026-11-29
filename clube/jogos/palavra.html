@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161412">
+<title>Palavra do Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../clube.css?v=3">
+<style>
+.app{background:radial-gradient(100% 40% at 50% 0%,rgba(47,90,58,.35),transparent 70%),var(--carvao)}
+.screen{gap:12px}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin:-4px 0 0}
+.grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,330px);margin:0 auto;aspect-ratio:5/6}
+.linha{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.linha.treme{animation:treme .4s}
+@keyframes treme{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.cel{border:2px solid var(--linha);border-radius:8px;display:grid;place-items:center;font-family:var(--display);font-size:clamp(22px,7vw,30px);color:var(--creme);background:rgba(36,32,28,.6);text-transform:uppercase;transition:border-color .1s}
+.cel.cheia{border-color:#7a6a58;animation:pulo .12s}
+@keyframes pulo{50%{transform:scale(1.08)}}
+.cel.v{background:#4f9a32;border-color:#4f9a32}
+.cel.a{background:#d9932f;border-color:#d9932f}
+.cel.x{background:#3a332c;border-color:#3a332c;color:#b8a891}
+.cel.vira{animation:vira .5s ease both}
+@keyframes vira{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.cel.atual{border-color:var(--brioche)}
+.teclado{display:flex;flex-direction:column;gap:6px;margin-top:auto;width:100%}
+.teclado div{display:flex;gap:5px;justify-content:center}
+.tecla{flex:1;max-width:40px;height:52px;border:0;border-radius:7px;background:#5a4f45;color:var(--creme);font-weight:800;font-size:16px;text-transform:uppercase;display:grid;place-items:center;padding:0}
+.tecla.larga{max-width:66px;flex:1.6;font-size:12px}
+.tecla.v{background:#4f9a32}.tecla.a{background:#d9932f}.tecla.x{background:#2a2420;color:#7d6f60}
+.tecla:active{transform:translateY(2px)}
+.legenda{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);font-weight:700;flex-wrap:wrap}
+.legenda span{display:flex;align-items:center;gap:6px}
+.legenda i{width:14px;height:14px;border-radius:3px}
+.msg{min-height:22px;text-align:center;font-weight:800;color:var(--brioche)}
+.dica{background:#eadcc0;border-radius:8px;padding:10px 12px;font-size:14.5px;line-height:1.45}
+.dist{display:flex;flex-direction:column;gap:4px}
+.dist div{display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:center;font-size:12px;font-weight:800}
+.dist b{display:block;background:#cdbb9b;border-radius:3px;padding:2px 6px;text-align:right;min-width:22px;font-variant-numeric:tabular-nums}
+.dist b.hoje{background:#4f9a32;color:#fff}
+.cidade{background:var(--tinta);color:var(--creme);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.cidade b{color:var(--brioche)}
+.grid{flex:none}
+@media (max-height:740px){.sub{display:none}.tecla{height:46px}.teclado{gap:5px}#scrJogo{gap:8px}#scrJogo .modo-sel button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="screen" id="scrJogo">
+    <div class="topbar"><a class="back" href="../index.html">‹ Clube</a><h1 id="tit">Palavra do Dia</h1><button class="back" id="btnAjuda" aria-label="Como jogar">?</button></div>
+    <p class="sub">5 letras, 6 chances. A mesma palavra pra Jaguariaíva inteira. Tema: Müller e a cidade.</p>
+    <div id="modoSel"></div>
+    <div class="grid" id="grid" aria-label="Tentativas"></div>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="teclado" id="teclado"></div>
+  </section>
+
+  <section class="screen dim" id="scrAjuda" hidden>
+    <div class="card overlay-center">
+      <div class="eyebrow">Desafio diário</div>
+      <h2>Como jogar</h2>
+      <p>Descubra a palavra de 5 letras em até 6 tentativas. Depois de cada uma, as cores mostram o quanto você chegou perto.</p>
+      <div class="legenda" style="color:#5a4a38;justify-content:flex-start"><span><i style="background:#4f9a32"></i>Letra certa no lugar certo</span><span><i style="background:#d9932f"></i>Está na palavra, outro lugar</span><span><i style="background:#3a332c"></i>Não tem</span></div>
+      <p>Acentos e cedilha são ignorados. Toda palavra tem a ver com a Müller ou com Jaguariaíva. Uma nova a cada dia, à meia-noite.</p>
+      <button class="btn" id="btnFecharAjuda">Entendi</button>
+    </div>
+  </section>
+
+  <section class="screen dim" id="scrFim" hidden>
+    <div class="card overlay-center">
+      <div class="eyebrow" id="fEy"></div>
+      <h2 id="fTit"></h2>
+      <div class="dica" id="fDica"></div>
+      <div class="stats" id="fStats"></div>
+      <div class="dist" id="fDist"></div>
+      <div class="cidade" id="fCidade"></div>
+      <div id="fClube"></div>
+      <button class="btn" id="btnShare">Compartilhar resultado</button>
+      <div class="row"><button class="btn sec" id="btnVer">Ver tabuleiro</button><a class="btn sec" href="../index.html">Clube</a></div>
+    </div>
+  </section>
+</div>
+
+<script src="../clube.js?v=3"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* Palavras com raiz na Müller e em Jaguariaíva. Para adicionar, mantenha 5 letras. */
+const PALAVRAS=[
+  ['BRASA','Todo burger da Müller passa pela brasa da parrilla antes de chegar no brioche.'],
+  ['BACON','Tiras generosas no Müller Bacon. "Para quem acredita que bacon nunca é demais."'],
+  ['TROPA','Os tropeiros cruzavam o rio Jaguariaíva com a tropa, vindo do Rio Grande do Sul rumo a Sorocaba.'],
+  ['MOLHO','São 11 no cardápio, do ranch artesanal ao ketchup de goiaba na cachaça.'],
+  ['BRAVA','Diz a tradição que Jaguariaíva quer dizer "rio da onça brava".'],
+  ['CARNE','180 g em cada burger, assada na parrilla.'],
+  ['PONTO','Na Chapa da Parrilla, cada mesa pede o seu: ao ponto ou bem passado.'],
+  ['SELAR','O brioche da Müller é selado na manteiga.'],
+  ['NOITE','A Müller abre de quinta a domingo, das 18h às 23h.'],
+  ['COMBO','Burger + batata rústica crocante + Coca-Cola lata.'],
+  ['PRATO','O queijo prato derretido do Müller Cheeseburger, "simples do jeito que tem que ser".'],
+  ['FRITA','Batata palito, rústica feita na casa ou a smile do Müller Kids.'],
+  ['CREME','Creme de cheddar pra mergulhar cada pedaço do Müller Parrilla.'],
+  ['TORRE','A Torre da Onça Brava: o jogo de empilhar burgers aqui do Clube.'],
+  ['VINHO','Vai na caipirinha de abacaxi com vinho da casa.'],
+  ['ASSAR','Na parrilla, a carne assa com o calor da brasa.'],
+  ['LIMÃO','Caipirinha de limão com cachaça, enviada na garrafinha.'],
+  ['VERDE','A maionese verde da casa leva cheiro verde.'],
+  ['CACAU','O drink Alexander leva conhaque, creme de cacau e creme de leite.'],
+  ['SMILE','A batata smile crocante que acompanha o Müller Kids.'],
+  ['PEDIR','Dá pra pedir pelo cardápio digital da Müller ou direto no balcão.'],
+  ['CHAPA','A Chapa da Parrilla: vire e sirva no ponto antes que a mesa vá embora.'],
+];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const HOJE=Clube.dia(), N=Clube.diaNum(HOJE)-Clube.diaNum('2026-11-29')+1;
+const ordem=(()=>{ const a=PALAVRAS.map((_,i)=>i); let s=20261130; for(let i=a.length-1;i>0;i--){ s=(Math.imul(s,1103515245)+12345)>>>0; const j=s%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; })();
+const [PAL_RAW, DICA]=PALAVRAS[ordem[((Clube.diaNum(HOJE)%PALAVRAS.length)+PALAVRAS.length)%PALAVRAS.length]];
+const PAL=norm(PAL_RAW);
+
+const JOG=Clube.jogadorAtual(); const SK='palavra_estado'+(JOG?'_'+JOG.id:''), STK='palavra_stats'+(JOG?'_'+JOG.id:'');
+const ler=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+const gravar=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+let E=ler(SK,null); if(!E||E.dia!==HOJE) E={dia:HOJE,tent:[],fim:false,win:false};
+let atual='';
+$('tit').textContent=`Palavra #${N}`;
+
+function avaliar(g){
+  const r=Array(5).fill('x'), resto={};
+  for(let i=0;i<5;i++){ if(g[i]===PAL[i]) r[i]='v'; else resto[PAL[i]]=(resto[PAL[i]]||0)+1; }
+  for(let i=0;i<5;i++){ if(r[i]!=='v' && resto[g[i]]){ r[i]='a'; resto[g[i]]--; } }
+  return r;
+}
+function montar(){
+  $('grid').innerHTML=Array.from({length:6},(_,l)=>`<div class="linha" id="l${l}">${Array.from({length:5},(_,c)=>`<div class="cel" id="c${l}${c}"></div>`).join('')}</div>`).join('');
+  const rows=['QWERTYUIOP','ASDFGHJKL','>ZXCVBNM<'];
+  $('teclado').innerHTML=rows.map(r=>`<div>${[...r].map(k=>k==='>'?`<button class="tecla larga" data-k="ENTER">Enviar</button>`:k==='<'?`<button class="tecla larga" data-k="DEL" aria-label="Apagar">⌫</button>`:`<button class="tecla" data-k="${k}">${k}</button>`).join('')}</div>`).join('');
+  $('teclado').querySelectorAll('.tecla').forEach(b=>b.addEventListener('click',()=>tecla(b.dataset.k)));
+}
+function pintar(animarUltima){
+  const melhor={};
+  E.tent.forEach((g,l)=>{ const r=avaliar(g);
+    for(let c=0;c<5;c++){ const el=$(`c${l}${c}`); el.textContent=g[c]; el.className='cel';
+      const apply=()=>{ el.classList.add(r[c]); };
+      if(animarUltima && l===E.tent.length-1){ setTimeout(()=>{ el.classList.add('vira'); setTimeout(apply,250); }, c*180); } else apply();
+      const pri={v:3,a:2,x:1}; if(!melhor[g[c]]||pri[r[c]]>pri[melhor[g[c]]]) melhor[g[c]]=r[c]; } });
+  const l=E.tent.length;
+  if(l<6 && !E.fim) for(let c=0;c<5;c++){ const el=$(`c${l}${c}`); el.textContent=atual[c]||''; el.className='cel'+(atual[c]?' cheia':'')+(c===atual.length?' atual':''); }
+  const delay = animarUltima?1000:0;
+  setTimeout(()=>{ $('teclado').querySelectorAll('.tecla').forEach(b=>{ const k=b.dataset.k; b.classList.remove('v','a','x'); if(melhor[k]) b.classList.add(melhor[k]); }); }, delay);
+}
+function msg(t){ $('msg').textContent=t; clearTimeout(msg.t); msg.t=setTimeout(()=>$('msg').textContent='',2200); }
+function tecla(k){
+  if(E.fim) return;
+  if(k==='DEL'){ atual=atual.slice(0,-1); pintar(); return; }
+  if(k==='ENTER'){
+    if(atual.length<5){ msg('Faltam letras'); const ln=$(`l${E.tent.length}`); ln.classList.remove('treme'); void ln.offsetWidth; ln.classList.add('treme'); return; }
+    E.tent.push(atual); atual='';
+    const win = E.tent[E.tent.length-1]===PAL;
+    if(win||E.tent.length>=6){ E.fim=true; E.win=win; }
+    gravar(SK,E); pintar(true);
+    if(E.fim) setTimeout(terminar, 1300);
+    return;
+  }
+  if(/^[A-Z]$/.test(k) && atual.length<5){ atual+=k; pintar(); }
+}
+document.addEventListener('keydown',e=>{ if(!$('scrJogo').hidden && $('scrFim').hidden && $('scrAjuda').hidden){ if(e.key==='Enter') tecla('ENTER'); else if(e.key==='Backspace') tecla('DEL'); else { const k=norm(e.key); if(/^[A-Z]$/.test(k)) tecla(k); } } });
+
+function gradeEmoji(){ return E.tent.map(g=>avaliar(g).map(r=>r==='v'?'🟩':r==='a'?'🟧':'⬛').join('')).join('\n'); }
+async function terminar(primeira=true){
+  let st=ler(STK,{jogos:0,vit:0,seq:0,max:0,dist:[0,0,0,0,0,0],ultimo:''});
+  let r=null;
+  if(primeira && !E.premiado){
+    st.jogos++; if(E.win){ st.vit++; st.dist[E.tent.length-1]++; st.seq = st.ultimo===Clube.dia(new Date(Date.now()-864e5)) ? st.seq+1 : 1; st.max=Math.max(st.max,st.seq); st.ultimo=HOJE; } else { st.seq=0; }
+    gravar(STK,st);
+    const brasas = E.win ? 50+(7-E.tent.length)*25 : 15;
+    const nota = E.win ? [1000,900,800,650,500,350][E.tent.length-1] : 100;
+    r=Clube.reward('palavra', nota, {brasas, nota, win:E.win});
+    E.premiado=true; E.reward=r; gravar(SK,E);
+  } else r=E.reward||null;
+  $('fEy').textContent=`Palavra do Dia #${N}`;
+  $('fTit').textContent = E.win ? (['De primeira!','Genial!','Muito bem!','Boa!','Ufa!','No limite!'][E.tent.length-1]) : `Era ${PAL_RAW}`;
+  $('fDica').innerHTML=`<b>${PAL_RAW}</b> · ${DICA}`;
+  $('fStats').innerHTML=[['Jogos',st.jogos],['Acertos',st.jogos?Math.round(st.vit/st.jogos*100)+'%':'0%'],['Sequência',st.seq],['Melhor sequência',st.max]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const mx=Math.max(1,...st.dist);
+  $('fDist').innerHTML=st.dist.map((n,i)=>`<div><span>${i+1}</span><b class="${E.win&&E.tent.length===i+1?'hoje':''}" style="width:${Math.max(8,n/mx*100)}%">${n}</b></div>`).join('');
+  $('fClube').innerHTML = r ? Clube.rewardHTML(r) : '';
+  $('fCidade').innerHTML='Compare com a cidade: compartilhe seu quadrado e marque <b>'+Clube.CFG.insta+'</b>. Amanhã tem palavra nova.';
+  $('scrFim').hidden=false;
+  const ps=await Clube.palavraStats();
+  if(ps) $('fCidade').innerHTML=`Hoje <b>${ps.acertos}</b> de <b>${ps.jogadores}</b> pessoas de Jaguariaíva acertaram${ps.media?`, com média de <b>${String(ps.media).replace('.',',')}</b> tentativas`:''}. Amanhã tem palavra nova.`;
+}
+$('btnShare').onclick=()=>Clube.share(`Palavra do Dia #${N} · Clube da Onça ${E.win?E.tent.length:'X'}/6\n\n${gradeEmoji()}\n\nJogue no Clube da Müller Burger ${Clube.CFG.insta}`);
+$('btnVer').onclick=()=>{ $('scrFim').hidden=true; };
+$('btnAjuda').onclick=()=>{ $('scrAjuda').hidden=false; };
+$('btnFecharAjuda').onclick=()=>{ $('scrAjuda').hidden=true; try{ localStorage.setItem('palavra_ajuda','1'); }catch(e){} };
+
+Clube.seletorModo($('modoSel'), ()=>location.reload());
+montar(); pintar();
+/* encolhe o tabuleiro pra caber teclado na tela em celulares baixos */
+function caber(){ const sc=$('scrJogo'), g=$('grid'); g.style.width=''; const resto=sc.scrollHeight-g.offsetHeight; const livre=sc.clientHeight-resto; if(sc.scrollHeight>sc.clientHeight) g.style.width=Math.max(170,Math.min(330,livre*5/6))+'px'; }
+caber(); window.addEventListener('resize',caber); (document.fonts?document.fonts.ready:Promise.resolve()).then(caber);
+if(E.fim) setTimeout(()=>terminar(false),300);
+else { let v=null; try{ v=localStorage.getItem('palavra_ajuda'); }catch(e){} if(!v) $('scrAjuda').hidden=false; }
+</script>
+</body>
+</html>

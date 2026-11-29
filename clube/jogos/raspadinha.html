@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161412">
+<title>Raspadinha da Onça</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../clube.css?v=3">
+<style>
+html,body{height:auto;min-height:100%}
+.app{height:auto;min-height:100%;overflow:visible;background:radial-gradient(90% 40% at 50% 0%,rgba(233,164,66,.18),transparent 70%),var(--carvao)}
+.screen{position:relative;min-height:100%}
+.raspa-wrap{position:relative;width:min(100%,300px);aspect-ratio:3/4;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.raspa-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.status{text-align:center;font-weight:700;color:var(--muted);font-size:14px;line-height:1.45;min-height:40px}
+.status b{color:var(--brioche)}
+.fig{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--cor,#333);border:5px solid var(--creme)}
+.fig .art{flex:1;display:grid;place-items:center}
+.fig .art svg{width:80%;height:80%}
+.fig .nome{background:var(--creme);color:var(--tinta);text-align:center;padding:7px 6px 6px;font-family:var(--display);font-size:clamp(12px,4vw,17px);line-height:1.05}
+.fig .num{position:absolute;top:6px;left:8px;font-weight:800;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}
+.fig .rar{position:absolute;top:6px;right:8px;display:flex;gap:2px}
+.fig .rar i{width:11px;height:11px;background:#ffe08a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.revela{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{aspect-ratio:3/4;border-radius:12px;position:relative}
+.slot .fig{border-width:3px}
+.slot .fig .nome{font-size:11.5px;padding:5px 4px}
+.slot.falta{border:2px dashed var(--linha);background:var(--carvao2);display:grid;place-items:center;text-align:center;color:#6b5f52;font-weight:800;font-size:12px;padding:6px}
+.slot.falta b{display:block;font-family:var(--display);font-size:30px;color:#4a4038}
+.qtd{position:absolute;bottom:34px;right:6px;background:var(--brasa);color:#1b0d05;font-weight:800;font-size:11px;border-radius:999px;padding:2px 7px}
+.secao h3{font-family:var(--display);font-weight:400;font-size:21px;margin:6px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.secao h3 small{font-family:var(--body);font-size:13px;color:var(--muted)}
+.prog{height:10px;background:#3a332c;border-radius:5px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--brasa),var(--brioche))}
+.completo{background:var(--brioche);color:#1b0d05;border-radius:12px;padding:12px 14px;font-weight:700;line-height:1.45;font-size:14px}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="screen">
+  <div class="topbar"><a class="back" href="../index.html">‹ Clube</a><h1>Raspadinha da Onça</h1></div>
+  <div class="status" id="status"></div>
+  <div class="raspa-wrap" id="wrap">
+    <div class="fig" id="figAtual" style="--cor:#2a2420"></div>
+    <canvas id="raspa" aria-label="Cartela para raspar com o dedo"></canvas>
+  </div>
+  <button class="btn" id="btnNova" hidden>Pegar cartela</button>
+  <div id="resultado"></div>
+
+  <div class="secao">
+    <h3>Álbum da Müller <small id="albCont">0/12</small></h3>
+    <div class="prog"><i id="albBar" style="width:0%"></i></div>
+    <div id="albCompleto"></div>
+    <div class="album" id="album"></div>
+  </div>
+</section>
+</div>
+
+<script src="../clube.js?v=3"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const C=window.Clube, FIGS=C.FIGURINHAS;
+
+function arte(f){
+  const burger=(cor)=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="86" rx="40" ry="6" fill="rgba(0,0,0,.3)"/><rect x="14" y="70" width="72" height="12" rx="6" fill="#d98b3c"/><path d="M12 64q38 10 76 0l-2 7H14z" fill="${cor}"/><rect x="10" y="52" width="80" height="13" rx="6" fill="#4c2615"/><path d="M14 54l8 10M30 54l8 10M46 54l8 10M62 54l8 10" stroke="#2c140a" stroke-width="3"/><path d="M8 50q42 8 84 0l-3 5H11z" fill="#f6c544"/><path d="M12 48Q50 2 88 48z" fill="#e8973c"/><ellipse cx="36" cy="26" rx="10" ry="4" fill="#fff" opacity=".35" transform="rotate(-20 36 26)"/></svg>`;
+  const L={
+    fachada:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#14251b"/><rect x="0" y="30" width="100" height="70" fill="#2f5a3a"/><rect x="10" y="48" width="30" height="30" fill="#ffb25a"/><rect x="60" y="48" width="30" height="30" fill="#ffb25a"/><path d="M0 18q50 22 100 0" stroke="#000" fill="none"/>${[8,22,36,50,64,78,92].map((x,i)=>`<circle cx="${x}" cy="${18+Math.sin(x/100*Math.PI)*11}" r="3" fill="#ffe2a0"/>`).join('')}<circle cx="50" cy="40" r="11" fill="#161412" stroke="#c9a26a" stroke-width="2"/><text x="50" y="43" font-size="7" text-anchor="middle" fill="#f6ead2" font-family="Alfa Slab One,serif">M</text></svg>`,
+    cerrado:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f2a65a"/><circle cx="70" cy="40" r="14" fill="#ffd889"/><path d="M0 70q50-14 100 0v30H0z" fill="#38482a"/><path d="M30 72q-6-18 4-30M34 52q-12-6-16-14M33 46q12-4 16-14" stroke="#1e2416" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="18" cy="36" rx="10" ry="5" fill="#1e2416"/><ellipse cx="50" cy="30" rx="11" ry="5" fill="#1e2416"/><rect x="80" y="44" width="6" height="30" fill="#e6f2ff" opacity=".8"/></svg>`,
+    canion:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#cfe2e0"/><path d="M0 0h34l-6 30 8 30-10 40H0z" fill="#b9653a"/><path d="M0 20h30M0 45h32M0 70h30" stroke="#9c4d2a" stroke-width="4"/><path d="M100 0H66l6 30-8 30 10 40h26z" fill="#c9783f"/><path d="M100 25H70M100 50H68M100 75H72" stroke="#9e4f2c" stroke-width="4"/><path d="M26 100q24-8 48 0z" fill="#2e6b78"/><rect x="44" y="88" width="12" height="5" rx="2" fill="#ff7a2a"/></svg>`,
+    tropeiros:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e8763c"/><circle cx="60" cy="58" r="16" fill="#ffd889"/><path d="M0 66q50-10 100 0v34H0z" fill="#3b2230"/><rect x="18" y="22" width="3" height="46" fill="#24131f"/><path d="M4 26q16 8 31 0q-16 4-31 0zM7 32q13 6 25 0q-13 3-25 0z" fill="#24131f"/><ellipse cx="19.5" cy="22" rx="13" ry="3" fill="#24131f"/><ellipse cx="66" cy="74" rx="11" ry="5" fill="#2c1520"/><path d="M74 72l6-6 3 3-6 5z" fill="#2c1520"/><rect x="60" y="66" width="11" height="5" fill="#5a3a2a"/><path d="M59 78v6M63 78v6M69 78v6M73 78v6" stroke="#2c1520" stroke-width="2"/></svg>`,
+    goiaba:`<svg viewBox="0 0 100 100"><rect x="30" y="26" width="40" height="56" rx="8" fill="#c4314a"/><rect x="28" y="18" width="44" height="12" rx="3" fill="#2a2119"/><rect x="34" y="44" width="32" height="22" rx="3" fill="#f6ead2"/><text x="50" y="54" font-size="7" font-weight="800" text-anchor="middle" fill="#8a3a10" font-family="Rubik,sans-serif">KETCHUP</text><text x="50" y="62" font-size="6" text-anchor="middle" fill="#8a3a10" font-family="Rubik,sans-serif">de goiaba</text><circle cx="76" cy="70" r="10" fill="#e8546b"/><path d="M76 60q4-6 8-4" stroke="#3f7f2a" stroke-width="3" fill="none"/></svg>`,
+    onca:`<svg viewBox="0 0 100 100"><circle cx="26" cy="24" r="11" fill="#e8a13a"/><circle cx="74" cy="24" r="11" fill="#e8a13a"/><circle cx="26" cy="24" r="5" fill="#3a2414"/><circle cx="74" cy="24" r="5" fill="#3a2414"/><ellipse cx="50" cy="52" rx="36" ry="32" fill="#eaa63e"/><ellipse cx="50" cy="66" rx="18" ry="13" fill="#fbe8c6"/><circle cx="37" cy="48" r="5.5" fill="#2a170c"/><circle cx="63" cy="48" r="5.5" fill="#2a170c"/><circle cx="38.5" cy="46" r="1.6" fill="#fff"/><circle cx="64.5" cy="46" r="1.6" fill="#fff"/><path d="M45 58h10l-5 5z" fill="#3a1f14"/>${[[22,46],[78,46],[30,32],[70,32],[50,26],[24,62],[76,62]].map(([x,y])=>`<g fill="#3a2414"><circle cx="${x-3}" cy="${y}" r="1.8"/><circle cx="${x+3}" cy="${y}" r="1.8"/><circle cx="${x}" cy="${y-3}" r="1.8"/><circle cx="${x}" cy="${y+3}" r="1.8"/></g>`).join('')}<path d="M18 80q32 14 64 0l-4 10q-28 10-56 0z" fill="#2f5a3a"/></svg>`,
+  };
+  return f.tipo==='burger' ? burger(f.cor) : (L[f.id]||burger(f.cor));
+}
+function figHTML(f){
+  const i=FIGS.indexOf(f)+1;
+  return `<span class="num">#${String(i).padStart(2,'0')}</span><span class="rar">${'<i></i>'.repeat(f.raridade)}</span><div class="art">${arte(f)}</div><div class="nome">${f.nome}</div>`;
+}
+
+/* ---------- raspadinha ---------- */
+const cv=$('raspa'), cx=cv.getContext('2d');
+let raspando=false, revelado=true, atual=null, movs=0;
+function cobrir(){
+  const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=r.width*dpr; cv.height=r.height*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+  const w=r.width,h=r.height;
+  cx.globalCompositeOperation='source-over';
+  const g=cx.createLinearGradient(0,0,w,h); g.addColorStop(0,'#cbbfa8'); g.addColorStop(.5,'#efe6d2'); g.addColorStop(1,'#b3a68c'); cx.fillStyle=g; cx.fillRect(0,0,w,h);
+  cx.fillStyle='rgba(120,100,70,.18)'; for(let i=0;i<260;i++) cx.fillRect(Math.random()*w,Math.random()*h,2,2);
+  cx.fillStyle='rgba(42,33,25,.75)'; cx.textAlign='center';
+  cx.font=`${Math.round(w*.11)}px "Alfa Slab One", Georgia, serif`; cx.fillText('RASPE',w/2,h*.42); cx.fillText('AQUI',w/2,h*.55);
+  cx.font=`700 ${Math.round(w*.045)}px Rubik, sans-serif`; cx.fillText('figurinha + Brasas',w/2,h*.65);
+  cx.strokeStyle='rgba(42,33,25,.35)'; cx.lineWidth=3; cx.setLineDash([8,8]); cx.strokeRect(12,12,w-24,h-24); cx.setLineDash([]);
+  cx.fillStyle='rgba(42,33,25,.75)'; cx.font=`${Math.round(w*.06)}px "Alfa Slab One", serif`; cx.fillText('MÜLLER',w/2,h*.2);
+}
+function raspar(e){
+  if(revelado||!raspando) return;
+  const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  cx.globalCompositeOperation='destination-out'; cx.beginPath(); cx.arc(x,y,24,0,Math.PI*2); cx.fill();
+  if(++movs%8===0) checar();
+}
+function checar(){
+  const d=cx.getImageData(0,0,cv.width,cv.height).data; let limpo=0, tot=0;
+  for(let i=3;i<d.length;i+=4*40){ tot++; if(d[i]<40) limpo++; }
+  if(limpo/tot>.5) revelar();
+}
+function revelar(){
+  revelado=true; cv.style.transition='opacity .5s'; cv.style.opacity='0';
+  setTimeout(()=>{ cv.hidden=true; cv.style.opacity='1'; },500);
+  $('figAtual').classList.add('pop');
+  const a=atual;
+  $('resultado').innerHTML=`<div class="card"><div class="eyebrow">${a.repetida?'Figurinha repetida':'Figurinha nova!'} · ${['','comum','rara','lendária'][a.fig.raridade]}</div><h2>${a.fig.nome}</h2><p>${a.repetida?'Você já tinha essa. Ela virou Brasas.':'Colada no álbum.'}</p>${C.rewardHTML(a.res)}</div>`;
+  try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){}
+  renderAlbum(); estado();
+}
+cv.addEventListener('pointerdown',e=>{ raspando=true; cv.setPointerCapture(e.pointerId); raspar(e); });
+cv.addEventListener('pointermove',raspar);
+cv.addEventListener('pointerup',()=>{ raspando=false; if(!revelado) checar(); });
+
+function novaCartela(){
+  const r=C.usarRaspadinha(); if(!r){ estado(); return; }
+  atual=r; revelado=false; movs=0;
+  const f=$('figAtual'); f.classList.remove('pop'); f.style.setProperty('--cor',r.fig.cor); f.innerHTML=figHTML(r.fig);
+  cv.hidden=false; cobrir(); $('resultado').innerHTML=''; $('btnNova').hidden=true;
+  $('status').innerHTML='Raspe com o dedo até aparecer a figurinha.';
+}
+function tempoMeiaNoite(){ const s=new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}); const now=new Date(s); const m=new Date(now); m.setHours(24,0,0,0); const min=Math.round((m-now)/60000); return `${Math.floor(min/60)}h${String(min%60).padStart(2,'0')}`; }
+function estado(){
+  const n=C.raspadinhasDisponiveis();
+  if(!revelado) return;
+  if(n>0){ $('btnNova').hidden=false; $('btnNova').textContent = n>1?'Pegar cartela (2 hoje)':'Pegar cartela do dia'; $('status').innerHTML=`Você tem <b>${n}</b> cartela${n>1?'s':''} hoje.`; if(!atual){ $('figAtual').innerHTML=''; cv.hidden=false; cobrir(); } }
+  else { $('btnNova').hidden=true;
+    const feitas=C.missoes().filter(m=>m.feita).length;
+    $('status').innerHTML = `Próxima cartela em <b>${tempoMeiaNoite()}</b>.` + (feitas<3 ? `<br>Cumpra as 3 missões de hoje (${feitas}/3) e ganhe uma cartela extra.` : '');
+    if(!atual){ cv.hidden=true; $('figAtual').style.setProperty('--cor','#24201c'); $('figAtual').innerHTML='<div class="art" style="color:var(--muted);font-weight:800;text-align:center;padding:20px">Cartela de hoje já raspada.<br>Veja seu álbum abaixo.</div>'; }
+  }
+}
+function renderAlbum(){
+  const p=C.perfil, tem=FIGS.filter(f=>p.album[f.id]).length;
+  $('albCont').textContent=`${tem}/${FIGS.length}`; $('albBar').style.width=(tem/FIGS.length*100)+'%';
+  $('album').innerHTML=FIGS.map((f,i)=>p.album[f.id]
+    ? `<div class="slot"><div class="fig" style="--cor:${f.cor}">${figHTML(f)}</div>${p.album[f.id]>1?`<span class="qtd">x${p.album[f.id]}</span>`:''}</div>`
+    : `<div class="slot falta"><span><b>${String(i+1).padStart(2,'0')}</b>${'★'.repeat(f.raridade)}</span></div>`).join('');
+  $('albCompleto').innerHTML = tem===FIGS.length ? `<div class="completo">Álbum completo! Você conhece a Müller e Jaguariaíva de ponta a ponta. Mostre esta tela no balcão: o prêmio do álbum é definido pela casa.</div><br>` : '';
+}
+$('btnNova').onclick=novaCartela;
+window.addEventListener('resize',()=>{ if(!revelado) cobrir(); });
+renderAlbum();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>estado());
+</script>
+</body>
+</html>

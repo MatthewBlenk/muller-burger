@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0d0c">
+<title>Müller Burger · Jaguariaíva</title>
+<meta name="description" content="Burger de 180 g assado na parrilla, brioche selado na manteiga e molhos da casa. Rua Armando Ribas, 376 · Jaguariaíva. Quinta a domingo, 18h às 23h.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@62..125,400..800&family=Fraunces:opsz,wght@9..144,400..700&display=swap">
+<style>
+/* Layout: noite de taverna — fundo carvão, um burger-assinatura como estrela, cardápio em cartão tipográfico, Clube jogável no fim */
+:root{
+  --noite:#0e0d0c;      /* carvão */
+  --noite2:#171513;
+  --osso:#efe6d6;       /* papel de cardápio */
+  --brasa:#ff6b2c;      /* fogo, usado com parcimônia */
+  --latao:#c9a26a;      /* metal do letreiro */
+  --fachada:#1f3a2a;    /* verde da fachada */
+  --cinza:#9d9284;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --cond:'Archivo','Arial Narrow',system-ui,sans-serif;
+  --marca:'Alfa Slab One','Rockwell',Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--noite);color:var(--osso);font-family:var(--cond);font-stretch:100%;line-height:1.5;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img,canvas{max-width:100%}
+:focus-visible{outline:3px solid var(--brasa);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.eyebrow{font-family:var(--cond);font-stretch:75%;font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--latao)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-family:var(--cond);font-weight:800;font-stretch:90%;font-size:16px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:transform .15s, background .2s}
+.btn:active{transform:scale(.97)}
+.btn.fogo{background:var(--brasa);color:#160b05}
+.btn.fogo:hover{background:#ff8247}
+.btn.linha{border:1.5px solid rgba(239,230,214,.4);color:var(--osso)}
+.btn.linha:hover{border-color:var(--osso)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(14,13,12,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(239,230,214,.08);padding-top:env(safe-area-inset-top)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:68px}
+.wordmark{font-family:var(--marca);font-size:22px;letter-spacing:.02em;text-decoration:none;border:2px solid var(--latao);border-radius:4px;padding:3px 10px 1px;line-height:1.2}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-stretch:85%;color:#cfc5b5}
+.nav ul a:hover{color:var(--osso)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+@media (max-width:820px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid rgba(239,230,214,.08)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 72% 55%,rgba(255,107,44,.22),transparent 65%),radial-gradient(40% 40% at 10% 0%,rgba(31,58,42,.6),transparent 70%);pointer-events:none}
+.luzes{position:absolute;left:0;right:0;top:0;height:70px;pointer-events:none}
+.luzes i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd890;box-shadow:0 0 12px 4px rgba(255,180,90,.5);animation:pisca 3.4s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.5}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:64px}
+.hero h1{font-size:clamp(44px,6.4vw,88px);line-height:.98;font-weight:400;font-variation-settings:'opsz' 144}
+.hero h1 em{font-style:italic;color:var(--brasa)}
+.hero p{font-size:19px;color:#cfc5b5;max-width:34ch;margin:22px 0 30px;line-height:1.55}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.selo{display:flex;gap:22px;margin-top:38px;flex-wrap:wrap}
+.selo div{display:flex;flex-direction:column}
+.selo b{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1}
+.selo span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cinza);font-stretch:80%;font-weight:600;margin-top:6px}
+.palco{position:relative;aspect-ratio:1/1.05;width:100%;max-width:560px;justify-self:center}
+.palco canvas{width:100%;height:100%;display:block}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:40px;gap:10px}.palco{max-width:420px;order:-1;margin-bottom:-20px}.hero p{font-size:17px}}
+
+/* faixa */
+.faixa{border-bottom:1px solid rgba(239,230,214,.08);overflow:hidden;white-space:nowrap;padding:16px 0;font-family:var(--cond);font-stretch:70%;font-weight:700;font-size:15px;letter-spacing:.28em;text-transform:uppercase;color:var(--latao)}
+.faixa div{display:inline-block;animation:corre 38s linear infinite}
+.faixa span{margin:0 26px}.faixa span::after{content:"✦";margin-left:52px;color:var(--brasa)}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+/* seções */
+.sec{padding:110px 0}
+.sec-head{display:flex;flex-direction:column;gap:14px;max-width:640px;margin-bottom:54px}
+.sec-head h2{font-size:clamp(36px,4.6vw,60px);line-height:1.02}
+.sec-head p{color:#cfc5b5;font-size:18px;margin:0;line-height:1.6}
+@media (max-width:700px){.sec{padding:72px 0}.sec-head{margin-bottom:36px}}
+
+/* assinatura */
+.assin{background:linear-gradient(180deg,var(--noite) 0,#120f0d 100%)}
+.assin .grade{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.anat{position:relative;width:100%;aspect-ratio:1/1.08;max-width:560px}
+.anat canvas{width:100%;height:100%;display:block}
+.ficha{display:flex;flex-direction:column;gap:20px}
+.ficha h2{font-size:clamp(48px,6vw,84px);line-height:.95;font-style:italic;font-weight:400}
+.ficha .preco{font-family:var(--serif);font-size:26px;color:var(--brasa)}
+.ficha p{color:#cfc5b5;font-size:18px;line-height:1.65;margin:0;max-width:44ch}
+.camadas{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid rgba(239,230,214,.14)}
+.camadas li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(239,230,214,.14);font-size:15px}
+.camadas li span:last-child{color:var(--cinza);font-stretch:80%;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;font-weight:600}
+@media (max-width:860px){.assin .grade{grid-template-columns:1fr;gap:20px}.anat{max-width:420px;justify-self:center}}
+
+/* cardápio */
+.cardapio{background:var(--osso);color:#1d1814}
+.cardapio .eyebrow{color:#8a5a2a}
+.cardapio .sec-head p{color:#4d4338}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:20px 72px}
+.bloco h3{font-family:var(--cond);font-stretch:70%;font-weight:800;font-size:15px;letter-spacing:.28em;text-transform:uppercase;padding-bottom:12px;border-bottom:2px solid #1d1814;margin-bottom:6px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:15px 0;border-bottom:1px dotted rgba(29,24,20,.35)}
+.item b{font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.2}
+.item .p{font-family:var(--serif);font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item small{grid-column:1/-1;color:#5c5145;font-size:14.5px;line-height:1.45}
+.item.destaque b::after{content:"da casa";margin-left:10px;font-family:var(--cond);font-stretch:75%;font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:var(--brasa);color:#160b05;padding:3px 7px;border-radius:3px;vertical-align:4px;font-weight:800}
+.nota{font-size:13px;color:#6d6155;margin-top:28px}
+.menu-cta{margin-top:34px}
+@media (max-width:820px){.menu{grid-template-columns:1fr;gap:34px}}
+
+/* parrilla */
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tres article{border-top:1px solid rgba(239,230,214,.2);padding-top:26px;display:flex;flex-direction:column;gap:12px}
+.tres .num{font-family:var(--serif);font-size:64px;line-height:1;color:var(--brasa);font-weight:400}
+.tres .num small{font-size:22px;color:var(--cinza);margin-left:4px}
+.tres h3{font-size:28px}
+.tres p{color:#cfc5b5;margin:0;font-size:16.5px;line-height:1.6}
+@media (max-width:820px){.tres{grid-template-columns:1fr;gap:34px}}
+
+/* raiz */
+.raiz{background:var(--fachada);position:relative;overflow:hidden}
+.raiz .grade{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.raiz blockquote{margin:0;font-family:var(--serif);font-size:clamp(30px,3.8vw,50px);line-height:1.12;font-style:italic;font-weight:400}
+.raiz blockquote span{color:var(--latao)}
+.raiz p{color:#d6dccf;font-size:17px;line-height:1.65;margin:22px 0 0;max-width:52ch}
+.lugares{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lugares li{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid rgba(239,230,214,.18)}
+.lugares b{font-family:var(--serif);font-weight:500;font-size:21px}
+.lugares span{color:#b9c4b4;font-size:14px;text-align:right}
+@media (max-width:860px){.raiz .grade{grid-template-columns:1fr;gap:30px}}
+
+/* clube */
+.clube .grade{display:grid;grid-template-columns:1fr 360px;gap:64px;align-items:start}
+.jogos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jogo{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--noite2);border:1px solid rgba(239,230,214,.12);border-radius:16px;padding:18px;transition:border-color .2s, transform .15s;min-height:150px}
+.jogo:hover{border-color:var(--brasa)}
+.jogo:active{transform:scale(.98)}
+.jogo .t{font-stretch:75%;font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--latao)}
+.jogo b{font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.1}
+.jogo p{margin:0;color:var(--cinza);font-size:14.5px;line-height:1.45}
+.jogo .ir{margin-top:auto;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brasa)}
+.jogo.grande{grid-column:1/-1;flex-direction:row;align-items:center;gap:18px;background:linear-gradient(120deg,#3a1d0e,var(--noite2) 70%);border-color:rgba(255,107,44,.45)}
+.jogo.grande .txt{display:flex;flex-direction:column;gap:6px}
+.mesa-info{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mesa-info div{border-top:1px solid rgba(239,230,214,.2);padding-top:14px}
+.mesa-info b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;margin-bottom:4px}
+.mesa-info span{color:var(--cinza);font-size:14px;line-height:1.45}
+.celular{position:sticky;top:96px;width:360px;height:720px;border-radius:46px;background:#050505;padding:12px;box-shadow:0 0 0 2px #2a2724,0 40px 80px rgba(0,0,0,.6),0 0 80px rgba(255,107,44,.12)}
+.celular iframe{width:100%;height:100%;border:0;border-radius:36px;background:#000;display:block}
+.celular .legenda{position:absolute;left:0;right:0;bottom:-38px;text-align:center;font-size:13px;color:var(--cinza)}
+@media (max-width:1060px){.clube .grade{grid-template-columns:1fr}.celular{display:none}}
+@media (max-width:560px){.jogos{grid-template-columns:1fr}.mesa-info{grid-template-columns:1fr}.jogo.grande{flex-direction:column;align-items:flex-start}}
+
+/* visite */
+.visite{border-top:1px solid rgba(239,230,214,.08)}
+.visite .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.visite .info{display:flex;flex-direction:column;gap:6px}
+.visite .info b{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.2}
+.visite .info span{color:var(--cinza);font-size:15px}
+.visite .info a{text-decoration:none;border-bottom:1px solid rgba(239,230,214,.3);align-self:flex-start;padding:6px 0}
+@media (max-width:820px){.visite .grade{grid-template-columns:1fr}}
+footer{border-top:1px solid rgba(239,230,214,.08);padding:30px 0 calc(30px + env(safe-area-inset-bottom));color:var(--cinza);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{display:inline-block;padding:12px 4px}
+@media (max-width:820px){footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+.flutua{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.flutua[hidden]{display:none!important}
+@media (min-width:821px){.flutua{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Principal">
+  <div class="wrap">
+    <a class="wordmark" href="#topo" aria-label="Müller Burger, início">MÜLLER</a>
+    <ul>
+      <li><a href="#casa">O da casa</a></li>
+      <li><a href="#cardapio">Cardápio</a></li>
+      <li><a href="#parrilla">Parrilla</a></li>
+      <li><a href="#clube">Clube</a></li>
+      <li><a href="#visite">Visite</a></li>
+    </ul>
+    <a class="btn fogo" href="https://mullerburger.menudino.com" target="_blank" rel="noopener">Pedir</a>
+  </div>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="luzes" id="luzes" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Jaguariaíva · PR · Burger na parrilla</div>
+      <h1>Fogo, 180 gramas e brioche <em>na manteiga.</em></h1>
+      <p>Cada burger da Müller vai pra brasa da parrilla antes de chegar no pão. Molhos feitos na casa, do barbecue ao ketchup de goiaba na cachaça.</p>
+      <div class="ctas">
+        <a class="btn fogo" href="https://mullerburger.menudino.com" target="_blank" rel="noopener">Pedir agora</a>
+        <a class="btn linha" href="#clube">Jogar no Clube</a>
+      </div>
+      <div class="selo">
+        <div><b>180 g</b><span>em cada burger</span></div>
+        <div><b>11</b><span>molhos no cardápio</span></div>
+        <div><b>Qui–Dom</b><span>18h às 23h</span></div>
+      </div>
+    </div>
+    <div class="palco"><canvas id="hero" aria-label="Ilustração de um burger Bacon Jam sendo montado camada por camada"></canvas></div>
+  </div>
+</header>
+
+<div class="faixa" aria-hidden="true"><div id="faixa"></div></div>
+
+<section class="sec assin" id="casa" aria-labelledby="tCasa">
+  <div class="wrap grade">
+    <div class="anat"><canvas id="anat" aria-label="As camadas do Bacon Jam separadas, da base ao topo"></canvas></div>
+    <div class="ficha">
+      <div class="eyebrow">O da casa</div>
+      <h2 id="tCasa">Bacon Jam</h2>
+      <div class="preco">R$ 43</div>
+      <p>Burger de 180 g assado na parrilla com gorgonzola, bacon, rúcula e geleia de bacon. Finalizado com maionese da casa no brioche selado na manteiga. Intenso, levemente agridoce e cheio de personalidade.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec cardapio" id="cardapio" aria-labelledby="tCard">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Cardápio</div>
+      <h2 id="tCard">Poucos burgers, todos feitos na brasa.</h2>
+      <p>Todos com 180 g de carne assada na parrilla. O brioche é selado na manteiga; o Salada, o Cheddar e o Triplo vêm no pão francês redondo.</p>
+    </div>
+    <div class="menu">
+      <div class="bloco">
+        <h3>Burgers</h3>
+        <div class="item destaque"><b>Bacon Jam</b><span class="p">43</span><small>Gorgonzola, bacon, rúcula, geleia de bacon e maionese da casa.</small></div>
+        <div class="item"><b>Müller Catupiry</b><span class="p">44</span><small>Bacon em fatias, Catupiry® empanado, geleia de pimenta e maionese da casa.</small></div>
+        <div class="item"><b>Triplo Cheese</b><span class="p">56</span><small>Três burgers de 180 g, queijo prato, cheddar, gorgonzola e bacon. 540 g de carne.</small></div>
+        <div class="item"><b>Müller Parrilla</b><span class="p">35</span><small>Queijo prato, maionese da casa e brioche tostado direto na parrilla. Vem com creme de cheddar pra mergulhar.</small></div>
+        <div class="item"><b>Müller Salada</b><span class="p">34</span><small>Queijo prato, bacon, alface americana, tomate e maionese no pão francês redondo.</small></div>
+        <div class="item"><b>Müller Bacon</b><span class="p">33</span><small>Queijo prato derretido e generosas tiras de bacon.</small></div>
+        <div class="item"><b>Müller Cheeseburger</b><span class="p">26</span><small>Carne, queijo e brioche. Simples do jeito que tem que ser.</small></div>
+        <div class="item"><b>Müller Kids</b><span class="p">28</span><small>Burger de 100 g no mini brioche, sorriso de ketchup e batata smile.</small></div>
+      </div>
+      <div class="bloco">
+        <h3>Combos</h3>
+        <div class="item"><b>Combo Bacon Onion Barbecue</b><span class="p">66</span><small>Cheddar, bacon, onion rings e barbecue da casa + batata rústica + Coca-Cola lata.</small></div>
+        <div class="item"><b>Combo Müller Cheddar</b><span class="p">64</span><small>MUITO creme de cheddar, cebola caramelizada e bacon + batata rústica + Coca-Cola lata.</small></div>
+        <div class="item"><b>Combo Müller Americano</b><span class="p">62</span><small>Picles artesanal, cebola suave e molho especial + batata rústica + Coca-Cola lata.</small></div>
+        <h3 style="margin-top:34px">Porções</h3>
+        <div class="item"><b>Chilli fries</b><span class="p">45</span><small>300 g de batata rústica com chilli picante, creme de cheddar e cebolinha.</small></div>
+        <div class="item"><b>Rústica com piscininha e bacon</b><span class="p">40</span></div>
+        <div class="item"><b>Onion rings</b><span class="p">a partir de 18</span></div>
+        <div class="item"><b>Dadinho de tapioca com coalho</b><span class="p">a partir de 18</span></div>
+        <h3 style="margin-top:34px">Molhos da casa</h3>
+        <div class="item"><b>Ketchup de goiaba na cachaça</b><span class="p">6</span></div>
+        <div class="item"><b>Geleia de abacaxi com pimenta</b><span class="p">7</span></div>
+        <div class="item"><b>Barbecue da casa</b><span class="p">7</span></div>
+        <h3 style="margin-top:34px">Pra fechar</h3>
+        <div class="item"><b>Churros espanhol</b><span class="p">22</span><small>Cinco churros no açúcar e canela com doce de leite artesanal.</small></div>
+      </div>
+    </div>
+    <p class="nota">Preços em reais, conforme o cardápio digital da Müller em novembro de 2026. Confira os valores do dia na hora do pedido.</p>
+    <div class="menu-cta"><a class="btn fogo" href="https://mullerburger.menudino.com" target="_blank" rel="noopener">Ver cardápio completo e pedir</a></div>
+  </div>
+</section>
+
+<section class="sec" id="parrilla" aria-labelledby="tParr">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">O método</div>
+      <h2 id="tParr">Três coisas que a gente não negocia.</h2>
+    </div>
+    <div class="tres">
+      <article><div class="num">180<small>g</small></div><h3>A carne</h3><p>Todo burger tem 180 gramas. O Triplo tem três deles. O Kids tem 100 g no mini brioche, porque criança também merece parrilla.</p></article>
+      <article><div class="num" style="font-style:italic">brasa</div><h3>O fogo</h3><p>Nada de chapa: o burger é assado na parrilla, com marca de grelha e gosto de brasa. No Müller Parrilla até o pão vai pro fogo.</p></article>
+      <article><div class="num">11</div><h3>Os molhos</h3><p>Maionese verde, de alho, de bacon, ranch, barbecue, geleia de abacaxi com pimenta e o ketchup de goiaba na cachaça. Tudo feito na casa.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec raiz" aria-labelledby="tRaiz">
+  <div class="wrap grade">
+    <div>
+      <div class="eyebrow">Daqui de Jaguariaíva</div>
+      <blockquote id="tRaiz">Diz a tradição que Jaguariaíva quer dizer <span>"rio da onça brava"</span>.</blockquote>
+      <p>Foi dela que veio a mascote do Clube da Onça. A cidade do cânion, do cerrado mais ao sul do Brasil e da travessia dos tropeiros também tem uma parrilla acesa de quinta a domingo.</p>
+    </div>
+    <ul class="lugares">
+      <li><b>Cânion do Jaguariaíva</b><span>paredões de até 80 m</span></li>
+      <li><b>Parque do Cerrado</b><span>trilha e cachoeira</span></li>
+      <li><b>Rota dos Tropeiros</b><span>do Rio Grande a Sorocaba</span></li>
+      <li><b>Rua Armando Ribas, 376</b><span>a parrilla da Müller</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec clube" id="clube" aria-labelledby="tClube">
+  <div class="wrap grade">
+    <div>
+      <div class="sec-head" style="margin-bottom:34px">
+        <div class="eyebrow">Clube da Onça</div>
+        <h2 id="tClube">Jogue enquanto o burger sai da brasa.</h2>
+        <p>Cinco jogos feitos com o cardápio e a cidade. Escaneie o QR da sua mesa e dispute o placar da noite com a galera e com as outras mesas. Sozinho também vale.</p>
+      </div>
+      <div class="jogos">
+        <a class="jogo grande" href="clube/index.html">
+          <span class="txt"><span class="t">Comece aqui</span><b>Entrar no Clube</b><p>Escolha sua mesa, veja o placar da noite e junte Brasas.</p></span>
+          <span class="ir" style="margin:0 0 0 auto">Abrir →</span>
+        </a>
+        <a class="jogo" href="clube/jogos/torre.html"><span class="t">Precisão</span><b>Torre da Onça Brava</b><p>Monte os burgers do cardápio camada por camada sem deixar cair.</p><span class="ir">Jogar →</span></a>
+        <a class="jogo" href="clube/jogos/chapa.html"><span class="t">Agilidade</span><b>Chapa da Parrilla</b><p>Vire e sirva cada burger no ponto que a mesa pediu.</p><span class="ir">Jogar →</span></a>
+        <a class="jogo" href="clube/jogos/motoboy.html"><span class="t">Corrida</span><b>Motoboy Müller</b><p>Entregue pelas ruas de Jaguariaíva desviando da tropa de mulas.</p><span class="ir">Jogar →</span></a>
+        <a class="jogo" href="clube/jogos/palavra.html"><span class="t">Desafio do dia</span><b>Palavra do Dia</b><p>Uma palavra por dia, a mesma pra casa toda.</p><span class="ir">Jogar →</span></a>
+        <a class="jogo" href="clube/jogos/raspadinha.html"><span class="t">Coleção</span><b>Raspadinha da Onça</b><p>Uma por noite. Complete o álbum de figurinhas da Müller.</p><span class="ir">Raspar →</span></a>
+      </div>
+      <div class="mesa-info">
+        <div><b>QR na mesa</b><span>Escaneou, digitou o apelido, está valendo.</span></div>
+        <div><b>Placar da noite</b><span>Você contra a mesa; a mesa contra a casa.</span></div>
+        <div><b>Telão ao vivo</b><span>As mesas subindo no ranking enquanto o burger chega.</span></div>
+      </div>
+    </div>
+    <div class="celular" aria-label="Prévia jogável da Torre da Onça Brava">
+      <iframe data-src="clube/jogos/torre.html" title="Torre da Onça Brava, jogável"></iframe>
+      <div class="legenda">Jogue aqui mesmo. No celular, toque nos cards.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec visite" id="visite" aria-labelledby="tVis">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Visite</div><h2 id="tVis">A parrilla acende às 18h.</h2></div>
+    <div class="grade">
+      <div class="info"><span class="eyebrow">Endereço</span><b>Rua Armando Ribas, 376<br>Jaguariaíva · PR</b><a href="https://www.google.com/maps/search/?api=1&query=Rua+Armando+Ribas+376+Jaguaria%C3%ADva+PR" target="_blank" rel="noopener">Abrir no mapa</a></div>
+      <div class="info"><span class="eyebrow">Horário</span><b>Quinta a domingo<br>18h às 23h</b><span>Delivery pelo cardápio digital.</span></div>
+      <div class="info"><span class="eyebrow">Contato</span><b>(43) 99923-3562</b><a href="https://www.instagram.com/mullerburger.jgva/" target="_blank" rel="noopener">@mullerburger.jgva</a></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© Müller Burger · Jaguariaíva, PR</span><span><a href="clube/index.html">Clube da Onça</a> · <a href="https://mullerburger.menudino.com" target="_blank" rel="noopener">Pedir online</a></span></div></footer>
+
+<a class="btn fogo flutua" id="flutua" href="clube/index.html" hidden>Jogar agora</a>
+
+<script>
+'use strict';
+/* ---------- desenho dos ingredientes (mesmo traço dos jogos do Clube) ---------- */
+const TAU=Math.PI*2;
+function rr(c,x,y,w,h,r){ r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function R(seed){ let s=(seed*9301+49297)%233280; return ()=>(s=(s*9301+49297)%233280)/233280; }
+function vg(c,y0,y1,cols){ const g=c.createLinearGradient(0,y0,0,y1); cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s)); return g; }
+function wavy(c,w,h,col,amp,waves,ph=0){ c.beginPath(); for(let i=0;i<=48;i++){ const t=i/48,x=-w/2+w*t,y=-h+Math.sin(t*waves*TAU+ph)*amp; i?c.lineTo(x,y):c.moveTo(x,y); } for(let i=48;i>=0;i--){ const t=i/48,x=-w/2+w*t,y=Math.sin(t*waves*TAU+ph+1.3)*amp; c.lineTo(x,y); } c.closePath(); c.fillStyle=col; c.fill(); }
+function wline(c,w,y,amp,waves,ph,col,lw){ c.beginPath(); for(let i=0;i<=48;i++){ const t=i/48,x=-w/2+w*t,yy=y+Math.sin(t*waves*TAU+ph)*amp; i?c.lineTo(x,yy):c.moveTo(x,yy); } c.strokeStyle=col; c.lineWidth=lw; c.lineCap='round'; c.stroke(); }
+function drips(c,w,col,n,seed,maxL=12){ const r=R(seed); c.fillStyle=col; for(let i=0;i<n;i++){ const x=-w/2+14+r()*(w-28),dw=7+r()*9,dl=4+r()*maxL; c.beginPath(); c.moveTo(x-dw/2,-1); c.quadraticCurveTo(x-dw/2,dl,x,dl+2); c.quadraticCurveTo(x+dw/2,dl,x+dw/2,-1); c.closePath(); c.fill(); } }
+function gloss(c,w,h,a=.35){ c.save(); c.globalAlpha=a; c.strokeStyle='#fff'; c.lineWidth=1.6; c.lineCap='round'; c.beginPath(); c.moveTo(-w*.32,-h*.7); c.quadraticCurveTo(-w*.1,-h*.95,w*.12,-h*.75); c.stroke(); c.restore(); }
+const D={
+  bunBase(c,w,h,top,bot,face){ rr(c,-w/2,-h,w,h,h*.5); c.fillStyle=vg(c,-h,0,[top,bot]); c.fill(); c.fillStyle=face; rr(c,-w/2+3,-h,w-6,5,2.5); c.fill(); },
+  bunTop(c,w,h,cols){ c.beginPath(); c.moveTo(-w/2,0); c.bezierCurveTo(-w/2,-h*1.28,w/2,-h*1.28,w/2,0); c.closePath(); const g=c.createRadialGradient(-w*.15,-h*.78,3,0,-h*.35,w*.66); g.addColorStop(0,cols[0]); g.addColorStop(.5,cols[1]); g.addColorStop(1,cols[2]); c.fillStyle=g; c.fill(); c.fillStyle=cols[3]; rr(c,-w/2+3,-5,w-6,5,2.5); c.fill(); c.save(); c.globalAlpha=.38; c.fillStyle='#fff'; c.beginPath(); c.ellipse(-w*.2,-h*.72,w*.17,h*.12,-.35,0,TAU); c.fill(); c.globalAlpha=.18; c.beginPath(); c.ellipse(w*.18,-h*.62,w*.06,h*.05,.3,0,TAU); c.fill(); c.restore(); },
+  carne(c,w,h){ const r=R(11),n=26; c.beginPath(); for(let i=0;i<=n;i++){ const x=-w/2+w*i/n,y=-h+(r()-.5)*3.5; i?c.lineTo(x,y):c.moveTo(x,y); } c.quadraticCurveTo(w/2+7,-h/2,w/2-2,0); for(let i=n;i>=0;i--) c.lineTo(-w/2+w*i/n,(r()-.5)*3); c.quadraticCurveTo(-w/2-7,-h/2,-w/2,-h); c.closePath(); c.fillStyle=vg(c,-h,0,['#7d4629','#4c2615','#2c140a']); c.fill(); c.save(); c.clip(); c.strokeStyle='rgba(18,7,2,.8)'; c.lineWidth=4; for(let x=-w/2-20;x<w/2+20;x+=21){ c.beginPath(); c.moveTo(x,-h); c.lineTo(x+13,0); c.stroke(); } c.fillStyle='rgba(255,170,90,.22)'; for(let i=0;i<46;i++) c.fillRect(-w/2+r()*w,-h+r()*h,2,1.6); c.restore(); },
+  sauce(c,w,h,col,seed,n=4){ drips(c,w,col,n,seed,7); wavy(c,w,h,col,1.6,4,seed); gloss(c,w,h,.4); },
+};
+const ING={
+  bri_b:{nome:'Brioche',w:150,h:20,d:(c,w,h)=>D.bunBase(c,w,h,'#e6a04e','#a2551f','#d98b3c')},
+  carne:{nome:'Burger 180 g',w:156,h:26,d:(c,w,h)=>D.carne(c,w,h)},
+  gorg:{nome:'Gorgonzola',w:140,h:10,d:(c,w,h)=>{ const r=R(4); for(let i=0;i<26;i++){ const x=-w/2+8+r()*(w-16),y=-h*.5+(r()-.5)*h*.8,s=3+r()*4; c.fillStyle='#efe5c6'; c.beginPath(); c.arc(x,y,s,0,TAU); c.fill(); c.fillStyle='#4e7884'; c.fillRect(x-1,y-1,1.8,1.8); if(r()<.5) c.fillRect(x+1.5,y+.5,1.4,1.4);} }},
+  bacon:{nome:'Bacon',w:154,h:10,d:(c,w,h)=>{ wavy(c,w,h*.62,'#a3361f',2.4,3); wline(c,w-10,-h*.32,2.4,3,0,'#f0b49a',1.6); c.save(); c.translate(5,-h*.42); wavy(c,w-10,h*.6,'#b84a2c',2.4,3.4,1); wline(c,w-20,-h*.3,2.4,3.4,1,'#f4c2a8',1.4); c.restore(); }},
+  rucula:{nome:'Rúcula',w:158,h:10,d:(c,w,h)=>{ const r=R(5); for(let i=0;i<24;i++){ const x=-w/2+10+r()*(w-20),y=-h*.5+(r()-.5)*h*.6,a=(r()-.5)*1.1+(x<0?-.25:.25); c.save(); c.translate(x,y); c.rotate(a); c.fillStyle=r()<.5?'#3f7f2a':'#2c6620'; c.beginPath(); c.ellipse(0,0,14,4,0,0,TAU); c.fill(); c.restore(); } }},
+  gbacon:{nome:'Geleia de bacon',w:136,h:8,d:(c,w,h)=>D.sauce(c,w,h,'#5c2612',21,5)},
+  maio:{nome:'Maionese da casa',w:140,h:6,d:(c,w,h)=>D.sauce(c,w,h,'#fff3d6',31,4)},
+  bri_t:{nome:'Brioche na manteiga',w:152,h:50,d:(c,w,h)=>D.bunTop(c,w,h,['#f3b25b','#d17a2b','#9a4a15','#e9b06a'])},
+};
+const BACONJAM=['bri_b','carne','gorg','bacon','rucula','gbacon','maio','bri_t'];
+const RS=3,PAD=26,SPR={};
+for(const id in ING){ const g=ING[id],cw=g.w+PAD*2,ch=g.h+PAD*2,c=document.createElement('canvas'); c.width=cw*RS; c.height=ch*RS; const x=c.getContext('2d'); x.scale(RS,RS); x.translate(PAD+g.w/2,PAD+g.h); g.d(x,g.w,g.h); SPR[id]={c,ox:PAD+g.w/2,oy:PAD+g.h,cw,ch}; }
+function drawIng(c,id,x,y,s=1,sy=1){ const p=SPR[id]; c.save(); c.translate(x,y); c.scale(s,s*sy); c.drawImage(p.c,-p.ox,-p.oy,p.cw,p.ch); c.restore(); }
+function prato(c,x,y,s){ c.save(); c.translate(x,y); c.scale(s,s); c.fillStyle='rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0,16,132,14,0,0,TAU); c.fill(); c.fillStyle='#262829'; c.beginPath(); c.ellipse(0,7,126,15,0,0,TAU); c.fill(); c.fillStyle='#34373a'; c.beginPath(); c.ellipse(0,2,122,11,0,0,TAU); c.fill(); c.restore(); }
+function preparar(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1); cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return {c,w:r.width,h:r.height}; }
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero: o Bacon Jam se monta camada por camada ---------- */
+const hero=document.getElementById('hero'); let H=null, t0=null;
+function heroFrame(ts){
+  if(!H) H=preparar(hero); if(t0===null) t0=ts; const t=(ts-t0)/1000, {c,w,h}=H;
+  c.clearRect(0,0,w,h);
+  const s=Math.min(w/300,h/330), base=h*.8, cx=w/2;
+  const g=c.createRadialGradient(cx,base-80*s,10,cx,base-80*s,w*.55); g.addColorStop(0,'rgba(255,140,60,.18)'); g.addColorStop(1,'rgba(255,140,60,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
+  prato(c,cx,base,s);
+  let y=base;
+  BACONJAM.forEach((id,i)=>{
+    const ini=.25+i*.32, k=calmo?1:Math.max(0,Math.min(1,(t-ini)/.42));
+    if(k<=0){ y-=ING[id].h*s; return; }
+    const queda=(1-k)*(1-k)*h*.7, squash=k<1?1:1+Math.max(0,.12-(t-ini-.42)*.6)*Math.sin((t-ini-.42)*24);
+    const bob=calmo?0:Math.sin(t*1.3+i*.5)*.8*s*(t>3.2?1:0);
+    drawIng(c,id,cx+bob,y-queda,s,Math.min(1.1,squash)); y-=ING[id].h*s;
+  });
+  if(!calmo && t>3){ for(let i=0;i<3;i++){ const ph=(t*.35+i/3)%1; const vx=cx-30*s+i*30*s+Math.sin(t+i)*8, vy=y-10*s-ph*90*s, vr=(10+ph*26)*s, vg2=c.createRadialGradient(vx,vy,0,vx,vy,vr); vg2.addColorStop(0,`rgba(235,230,220,${(1-ph)*(ph<.15?ph/.15:1)*.07})`); vg2.addColorStop(1,'rgba(235,230,220,0)'); c.fillStyle=vg2; c.beginPath(); c.arc(vx,vy,vr,0,TAU); c.fill(); } }
+  if(!calmo || t<3) requestAnimationFrame(heroFrame);
+}
+requestAnimationFrame(heroFrame);
+
+/* ---------- anatomia: camadas separadas com nomes ---------- */
+const anat=document.getElementById('anat');
+function desenharAnat(){
+  const {c,w,h}=preparar(anat); c.clearRect(0,0,w,h);
+  const s=Math.min((w*.5)/165, (h*.9)/360), cx=w*.27, gap=(h*.88)/BACONJAM.length;
+  const lx=cx+84*s+18; let fs=Math.max(11,Math.min(14,13*s));
+  c.font=`700 ${fs}px Archivo, sans-serif`;
+  const maior=Math.max(...BACONJAM.map(id=>c.measureText(ING[id].nome.toUpperCase()).width));
+  if(lx+maior>w-2){ fs=Math.max(9,fs*(w-2-lx)/maior); c.font=`700 ${fs}px Archivo, sans-serif`; }
+  c.textBaseline='middle'; c.textAlign='left';
+  let y=h*.95;
+  BACONJAM.forEach(id=>{
+    const ly=y-ING[id].h*s/2;
+    drawIng(c,id,cx,y,s);
+    c.strokeStyle='rgba(239,230,214,.25)'; c.lineWidth=1; c.beginPath(); c.moveTo(cx+80*s,ly); c.lineTo(lx-8,ly); c.stroke();
+    c.fillStyle='#ff6b2c'; c.beginPath(); c.arc(lx-8,ly,2.5,0,TAU); c.fill();
+    c.fillStyle='#efe6d6'; c.fillText(ING[id].nome.toUpperCase(), lx, ly);
+    y-=gap;
+  });
+}
+let anatFeito=false;
+const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting) && !anatFeito){ anatFeito=true; desenharAnat(); } },{rootMargin:'200px'});
+io.observe(anat);
+window.addEventListener('resize',()=>{ H=null; if(calmo) requestAnimationFrame(heroFrame); if(anatFeito) desenharAnat(); });
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ if(anatFeito) desenharAnat(); });
+
+/* ---------- detalhes ---------- */
+const itens=['Burger 180 g','Assado na parrilla','Brioche selado na manteiga','Ketchup de goiaba na cachaça','Quinta a domingo · 18h às 23h','Rua Armando Ribas, 376'];
+/* botão flutuante 'Jogar agora' no celular: aparece depois da abertura, some na seção do Clube */
+(()=>{ const b=document.getElementById('flutua'), heroEl=document.querySelector('.hero'), clubeEl=document.getElementById('clube'); let passouHero=false, noClube=false; const upd=()=>{ b.hidden=!(passouHero&&!noClube); };
+  new IntersectionObserver(e=>{ passouHero=!e[0].isIntersecting; upd(); }).observe(heroEl);
+  new IntersectionObserver(e=>{ noClube=e[0].isIntersecting; upd(); },{threshold:.15}).observe(clubeEl); })();
+/* celular jogável: só no computador e só quando a seção aparece (no celular não carrega nada) */
+(()=>{ const box=document.querySelector('.celular'), f=box.querySelector('iframe'), desk=matchMedia('(min-width:1061px)'); let perto=false;
+  const tenta=()=>{ if(desk.matches && perto && !f.src) f.src=f.dataset.src; };
+  new IntersectionObserver(e=>{ perto=e[0].isIntersecting; tenta(); },{rootMargin:'300px'}).observe(box);
+  desk.addEventListener ? desk.addEventListener('change',tenta) : desk.addListener(tenta); })();
+document.getElementById('faixa').innerHTML=[...itens,...itens].map(t=>`<span>${t}</span>`).join('');
+document.getElementById('luzes').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${3+i*5.6}%;top:${10+Math.sin(i/17*Math.PI)*30}px;animation-delay:${(i%6)*.45}s"></i>`).join('');
+</script>
+</body>
+</html>
