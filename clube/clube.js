@@ -96,7 +96,7 @@ const gravarK=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e)
 const KEY='clube_onca_v2';
 function novoPerfil(){ return {id:uid(), nome:'', brasas:0, total:0, noites:[], jogos:{}, missoes:{noite:'',prog:{},feitas:[],jogados:[]}, album:{}, rasp:{noite:'',extraNoite:'',extraUsada:''}, resgates:[]}; }
 let P = Object.assign(novoPerfil(), ler(KEY,{})||{});
-const gravar=()=>gravarK(KEY,P);
+const gravar=()=>{ gravarK(KEY,P); if(P.socio) agendarSync(); };
 
 /* ---------- canal entre abas (modo teste e telão) ---------- */
 let canal=null; try{ canal=new BroadcastChannel('clube_onca'); }catch(e){}
@@ -218,6 +218,7 @@ const supa = {
   },
 };
 const API = (CFG.backend.url && CFG.backend.anonKey) ? supa : local;
+let SOCIO = null; // definido abaixo, depois do módulo de sócio
 
 /* jogadores (total = soma da melhor nota de cada jogo) e turmas de mesa (média dos jogadores) */
 async function placar(){
@@ -263,6 +264,7 @@ function reward(jogo, pontos, meta={}){
     if(P.missoes.prog[m.id]>=m.meta){ P.missoes.feitas.push(m.id); ganhou+=BONUS_MISSAO; extras.push(`Missão cumprida: ${m.txt} (+${BONUS_MISSAO})`); }
   });
   if(P.missoes.feitas.length>=3 && P.rasp.extraNoite!==k){ P.rasp.extraNoite=k; extras.push('Missões completas: raspadinha extra liberada!'); }
+  if(mesaAtiva() && !P.noites.includes(k)) P.noites.push(k);   // jogou na casa = conta a visita
   P.brasas+=ganhou; P.total+=ganhou; gravar();
   // placar
   let placarInfo=null;
@@ -298,6 +300,56 @@ function usarRaspadinha(){
   const res = reward('raspadinha', brasas, {brasas, fig:f.id});
   return {fig:f, repetida, brasas, res, completo: FIGURINHAS.every(x=>P.album[x.id])};
 }
+
+/* =========================================================
+   SÓCIO — cartão de fidelidade com nome e WhatsApp
+   O jogador se cadastra uma vez; o dono vê a lista em dono.html.
+   P.socio = {nome, whats, codigo, segredo, aceite}
+   Sem servidor: a lista do dono fica neste navegador ('clube_socios').
+   Com servidor: vai para a tabela 'socios' (ver supabase.sql).
+   ========================================================= */
+const soDig = s => String(s||'').replace(/\D/g,'');
+function whatsValido(w){ w=soDig(w); if(w.length===13 && w.startsWith('55')) w=w.slice(2); return (w.length===10||w.length===11) ? w : null; }
+function fmtWhats(w){ w=soDig(w); return w.length===11 ? `(${w.slice(0,2)}) ${w.slice(2,7)}-${w.slice(7)}` : w.length===10 ? `(${w.slice(0,2)}) ${w.slice(2,6)}-${w.slice(6)}` : w; }
+function novoCodigo(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c=''; const r=new Uint32Array(6); try{ crypto.getRandomValues(r); }catch(e){ for(let i=0;i<6;i++) r[i]=Math.random()*1e9; } for(let i=0;i<6;i++) c+=a[r[i]%a.length]; return c.slice(0,3)+'-'+c.slice(3); }
+function dadosSocio(){ return {brasas:P.brasas, total:P.total, noites:P.noites, album:P.album, resgates:P.resgates, jogos:Object.fromEntries(Object.entries(P.jogos).map(([k,v])=>[k,{recorde:v.recorde,jogadas:v.jogadas}]))}; }
+function fichaSocio(){ const s=P.socio, n=nivelDe(P.total);
+  return {id:P.id, codigo:s.codigo, nome:s.nome, whats:s.whats, aceite:s.aceite, nivel:NIVEIS[n].nome, brasas:P.brasas, total:P.total,
+    noites:P.noites.length, ultima:P.noites[P.noites.length-1]||null, figurinhas:FIGURINHAS.filter(f=>P.album[f.id]).length,
+    resgates:P.resgates, recordes:Object.fromEntries(Object.entries(P.jogos).map(([k,v])=>[k,v.recorde])), dados:dadosSocio(), atualizado:Date.now()}; }
+const socioLocal = {
+  ler(){ return ler('clube_socios',{}); },
+  async salvar(){ const l=this.ler(); l[P.id]=fichaSocio(); gravarK('clube_socios',l); },
+  async recuperar(whats,codigo){ const f=Object.values(this.ler()).find(x=>x.whats===whats && x.codigo===codigo); return f ? {achou:true, id:f.id, segredo:uid()+uid()+uid(), nome:f.nome, dados:f.dados||{brasas:f.brasas,total:f.total}} : {achou:false}; },
+};
+const socioSupa = {
+  async rpc(fn,body){ const r=await fetch(`${CFG.backend.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:supa.h(),body:JSON.stringify(body)}); if(!r.ok) throw new Error(await r.text()); return r.json().catch(()=>null); },
+  async salvar(){ const s=P.socio; await this.rpc('salvar_socio',{p_id:P.id, p_segredo:s.segredo, p_codigo:s.codigo, p_nome:s.nome, p_whats:s.whats, p_dados:dadosSocio()}); },
+  async recuperar(whats,codigo){ const r=await this.rpc('recuperar_socio',{p_whats:whats, p_codigo:codigo}); const x=Array.isArray(r)?r[0]:r; return x ? {achou:true, id:x.id, segredo:x.segredo, nome:x.nome, dados:x.dados} : {achou:false}; },
+};
+let syncT=null;
+function agendarSync(){ clearTimeout(syncT); syncT=setTimeout(()=>{ SOCIO.salvar().catch(()=>{}); }, 800); }
+function cadastrarSocio(nome, whats, aceite){
+  nome=String(nome||'').trim().replace(/\s+/g,' ').slice(0,40); const w=whatsValido(whats);
+  if(nome.length<2) return {erro:'Digite seu nome.'};
+  if(!w) return {erro:'WhatsApp inválido. Use DDD + número, ex.: 43 99923-3562.'};
+  if(!aceite) return {erro:'Marque a autorização para guardar seus dados.'};
+  P.socio={nome, whats:w, codigo:(P.socio&&P.socio.codigo)||novoCodigo(), segredo:(P.socio&&P.socio.segredo)||(uid()+uid()+uid()), aceite:Date.now()};
+  if(!P.nome) P.nome=nome.split(' ')[0].slice(0,16);
+  gravar(); return {ok:true, socio:P.socio};
+}
+async function recuperarSocio(whats, codigo){
+  const w=whatsValido(whats); codigo=String(codigo||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(codigo.length===6) codigo=codigo.slice(0,3)+'-'+codigo.slice(3);
+  if(!w || codigo.length!==7) return {erro:'Confira o WhatsApp e o código do cartão (ex.: ONC-4F7).'};
+  let r; try{ r=await SOCIO.recuperar(w,codigo); }catch(e){ return {erro:'Sem conexão agora. Tente de novo em instantes.'}; }
+  if(!r.achou) return {erro:'Não achamos esse cartão. Confira o código ou peça ajuda no caixa.'};
+  const d=r.dados||{}, hoje=P.noites.slice(); P.id=r.id; P.socio={nome:r.nome, whats:w, codigo, segredo:r.segredo, aceite:Date.now()};
+  Object.assign(P,{brasas:d.brasas||0, total:d.total||0, noites:[...new Set([...(d.noites||[]),...hoje])].sort(), album:d.album||{}, resgates:d.resgates||[]});
+  if(!P.nome) P.nome=P.socio.nome.split(' ')[0].slice(0,16);
+  gravar(); return {ok:true, socio:P.socio};
+}
+SOCIO = API.ativo ? socioSupa : socioLocal;
+function sairCartao(){ P=novoPerfil(); gravar(); }
 
 /* ---------- UI compartilhada ---------- */
 function toastBox(){ let b=document.querySelector('.clube-toast'); if(!b){ b=document.createElement('div'); b.className='clube-toast'; document.body.appendChild(b); } return b; }
@@ -371,6 +423,10 @@ window.Clube = {
   // placar
   placar, online: API.ativo, aoMudar(f){ ouvintes.push(f); },
   palavraStats: async()=>null,
+  // cartão do sócio
+  get socio(){ return P.socio||null; }, cadastrarSocio, recuperarSocio, sairCartao, fmtWhats, whatsValido, fichaSocio:()=>P.socio?fichaSocio():null,
+  sociosLocais:()=>Object.values(socioLocal.ler()),
+  sessaoHoras: CFG.sessaoHoras,
   resgatar(id){ const r=CFG.recompensas.find(x=>x.id===id); if(!CFG.recompensasAtivas||!r||P.brasas<r.custo) return null;
     P.brasas-=r.custo; const cod=(id.slice(0,3)+'-'+Math.random().toString(36).slice(2,6)).toUpperCase(); P.resgates.push({id,cod,noite:noite()}); gravar(); return cod; },
 };

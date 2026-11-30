@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="clube.css?v=4">
+<link rel="stylesheet" href="clube.css?v=5">
 <style>
 html,body{height:auto;min-height:100%}
 .app{height:auto;min-height:100%;overflow:visible}
@@ -107,6 +107,20 @@ html,body{height:auto;min-height:100%}
 .rec-i span{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--brioche);font-variant-numeric:tabular-nums}
 .rec-i button{border:0;border-radius:9px;padding:11px 7px;font-weight:800;background:var(--brasa);color:#1b0d05}
 .rec-i button[disabled]{background:#3a332c;color:#8f8272}
+.cartao{background:linear-gradient(135deg,#2b1a10,#4a2412);border:2px solid #8f3210;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.cartao .ct-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cartao .ct-top b{font-family:var(--display);font-weight:400;font-size:21px;color:var(--creme);line-height:1.1}
+.cartao .cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;font-weight:800;letter-spacing:.08em;color:var(--brioche);background:#1b0d05;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.cartao small{font-size:12.5px;color:#e6cdb0;line-height:1.45}
+.cartao .lnk{background:none;border:0;padding:0;color:var(--brioche);font:inherit;font-size:12.5px;font-weight:800;text-decoration:underline;align-self:flex-start}
+.cad{background:var(--creme);color:var(--tinta);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+.cad h4{margin:0;font-family:var(--display);font-weight:400;font-size:20px;color:#8a3a10}
+.cad p{margin:0;font-size:13.5px;line-height:1.45;color:#5a4a38}
+.cad label.campo1 input{width:100%}
+.cad .ck{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:#5a4a38}
+.cad .ck input{width:20px;height:20px;flex:none;margin:1px 0 0}
+.cad .erro{color:#b3261e;font-size:13px;font-weight:700;margin:0}
+.cad .alt{background:none;border:0;padding:0;color:#8a3a10;font:inherit;font-size:13px;font-weight:800;text-decoration:underline;align-self:flex-start}
 .aviso{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
 .foot{text-align:center;font-size:12.5px;color:var(--muted);line-height:1.7}
 .foot a{font-weight:700;display:inline-block;padding:8px 4px}
@@ -144,6 +158,7 @@ html,body{height:auto;min-height:100%}
 
   <section class="sec" aria-labelledby="tPerfil">
     <h3 id="tPerfil">Seu Clube</h3>
+    <div id="cartao"></div>
     <div class="perfil">
       <div class="lvl" id="pNivel">Filhote</div>
       <div class="bar"><i id="pBar" style="width:0%"></i></div>
@@ -162,7 +177,7 @@ html,body{height:auto;min-height:100%}
 </main>
 </div>
 
-<script src="clube.js?v=4"></script>
+<script src="clube.js?v=5"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), C=window.Clube, esc=C.esc;
@@ -203,7 +218,7 @@ function renderMesa(){
   if(!m){
     const st=C.statusSessao();
     const aviso = st.motivo==='turma' ? `<p class="aviso-turma">Sua turma na Mesa ${st.m.mesa} foi encerrada: a mesa foi fechada no caixa ou ficou parada. Pra jogar valendo de novo, entre na mesa onde você está agora.</p>`
-               : st.motivo==='expirou' ? `<p class="aviso-turma">Sua sessão na Mesa ${st.m.mesa} terminou. Entre de novo pela mesa onde você está.</p>` : '';
+               : st.motivo==='expirou' ? `<p class="aviso-turma">Sua entrada na Mesa ${st.m.mesa} venceu: cada entrada vale ${C.sessaoHoras} horas. Escaneie o QR de novo pra renovar. Suas Brasas continuam guardadas.</p>` : '';
     el.innerHTML=`<form class="mesa-in" id="fMesa">
       <h2>Tá na Müller?</h2>${aviso}
       <p>Escaneie o QR da mesa ou digite o número. Cada partida vale nota de 0 a 1000 pro placar da noite: você contra a sua turma, e a sua mesa contra as outras.</p>
@@ -288,7 +303,39 @@ function render(){
   $('recAviso').textContent = ok ? 'Mostre o código no balcão para retirar.' : 'Proposta de catálogo. As trocas abrem quando a Müller definir as regras do balcão.';
   $('recs').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{ const cod=C.resgatar(b.dataset.r); if(cod){ C.toast('Código: '+cod+' · mostre no balcão'); render(); } });
 }
-function renderTudo(){ renderMesa(); render(); renderPlacar(); }
+/* ---------- cartão do sócio ---------- */
+let cadModo='novo', cadErro='';
+function renderCartao(){
+  const el=$('cartao'), so=C.socio;
+  if(so){
+    el.innerHTML=`<div class="cartao"><div class="ct-top"><b>${esc(so.nome)}</b><span class="cod" title="Código do cartão">${esc(so.codigo)}</span></div>
+      <small>Cartão do Clube · WhatsApp ${esc(C.fmtWhats(so.whats))}. Suas Brasas, nível e álbum ficam guardados no seu cadastro. Trocou de celular? Use o WhatsApp e este código pra recuperar.</small>
+      <button type="button" class="lnk" id="btnSairCartao">Não é você? Sair deste cartão</button></div>`;
+    $('btnSairCartao').onclick=()=>{ if(confirm('Sair do cartão de '+so.nome+' neste celular? As Brasas continuam no cadastro e voltam com o WhatsApp e o código.')){ C.sairCartao(); renderTudo(); } };
+    return;
+  }
+  const erro=cadErro?`<p class="erro" role="alert">${esc(cadErro)}</p>`:'';
+  if(cadModo==='recuperar'){
+    el.innerHTML=`<form class="cad" id="fCad"><h4>Recuperar meu cartão</h4>
+      <p>Digite o WhatsApp do cadastro e o código que aparece no seu cartão.</p>
+      <label class="campo1" for="cW">WhatsApp<input id="cW" inputmode="tel" autocomplete="tel" placeholder="(43) 99999-9999" required></label>
+      <label class="campo1" for="cC">Código do cartão<input id="cC" autocapitalize="characters" maxlength="7" placeholder="ABC-123" required></label>
+      ${erro}<button class="btn" type="submit">Recuperar</button>
+      <button type="button" class="alt" id="cAlt">Não tenho cartão, quero fazer</button></form>`;
+    $('fCad').onsubmit=async e=>{ e.preventDefault(); const r=await C.recuperarSocio($('cW').value,$('cC').value); cadErro=r.erro||''; if(r.ok) C.toast('Cartão recuperado. Bem-vindo de volta, '+r.socio.nome.split(' ')[0]+'!'); renderTudo(); };
+  } else {
+    el.innerHTML=`<form class="cad" id="fCad"><h4>Faça seu Cartão do Clube</h4>
+      <p>Guarde suas Brasas, nível e figurinhas no seu nome. Assim você não perde nada se trocar de celular, e a Müller sabe quem você é na hora de trocar prêmios.</p>
+      <label class="campo1" for="cN">Nome<input id="cN" autocomplete="name" maxlength="40" placeholder="ex.: Leonardo Almeida" value="${esc(C.perfil.nome)}" required></label>
+      <label class="campo1" for="cW">WhatsApp<input id="cW" inputmode="tel" autocomplete="tel" placeholder="(43) 99999-9999" required></label>
+      <label class="ck"><input type="checkbox" id="cA"> Autorizo a Müller Burger a guardar meu nome e WhatsApp para o Clube da Onça e falar comigo sobre prêmios. Posso pedir pra apagar quando quiser.</label>
+      ${erro}<button class="btn" type="submit">Criar meu cartão</button>
+      <button type="button" class="alt" id="cAlt">Já tenho cartão</button></form>`;
+    $('fCad').onsubmit=e=>{ e.preventDefault(); const r=C.cadastrarSocio($('cN').value,$('cW').value,$('cA').checked); cadErro=r.erro||''; if(r.ok) C.toast('Cartão criado! Seu código: '+r.socio.codigo); renderTudo(); };
+  }
+  $('cAlt').onclick=()=>{ cadModo=cadModo==='novo'?'recuperar':'novo'; cadErro=''; renderCartao(); };
+}
+function renderTudo(){ renderMesa(); render(); renderCartao(); renderPlacar(); }
 
 const cfg=C.CFG;
 $('foot').innerHTML=`${cfg.endereco}<br>${cfg.horario} · WhatsApp ${cfg.whats}<br><a href="${cfg.pedidoURL}" target="_blank" rel="noopener">Ver cardápio e pedir</a>

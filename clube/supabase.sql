@@ -41,5 +41,70 @@ create or replace view placar_notas as
 
 grant select on placar_notas to anon;
 
+-- =========================================================
+-- CARTÃO DO CLUBE (fidelidade com nome e WhatsApp)
+-- O jogador salva o próprio cartão por uma função com "segredo"
+-- (só o celular dele sabe), e recupera noutro celular com WhatsApp + código.
+-- Só o dono, logado, lê a lista.
+-- Depois de rodar: em Authentication > Users crie o usuário do dono (e-mail e senha)
+-- e em Authentication > Providers > Email desligue "Allow new users to sign up".
+-- =========================================================
+create table if not exists socios (
+  id          text primary key,           -- id do perfil gerado no celular
+  segredo     text not null,              -- só o celular do jogador conhece
+  codigo      text not null unique,       -- código do cartão, ex.: ONC-4F7
+  nome        text not null,
+  whats       text not null,              -- só dígitos, com DDD
+  aceite      timestamptz not null default now(),
+  dados       jsonb not null default '{}',-- brasas, noites, álbum, trocas, recordes
+  brasas      int  not null default 0,
+  total       int  not null default 0,
+  noites      int  not null default 0,
+  ultima_noite date,
+  figurinhas  int  not null default 0,
+  criado      timestamptz not null default now(),
+  atualizado  timestamptz not null default now()
+);
+create index if not exists socios_whats on socios (whats);
+alter table socios enable row level security;
+
+-- o dono (usuário logado) lê e pode apagar cadastros a pedido do cliente
+drop policy if exists "dono le" on socios;
+create policy "dono le" on socios for select to authenticated using (true);
+drop policy if exists "dono apaga" on socios;
+create policy "dono apaga" on socios for delete to authenticated using (true);
+
+create or replace function salvar_socio(p_id text, p_segredo text, p_codigo text, p_nome text, p_whats text, p_dados jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare atual socios%rowtype;
+begin
+  if char_length(p_nome) not between 2 and 40 or p_whats !~ '^[0-9]{10,11}$' or char_length(p_segredo) < 16 then
+    raise exception 'dados inválidos';
+  end if;
+  select * into atual from socios where id = p_id;
+  if found and atual.segredo <> p_segredo then raise exception 'cartão de outro aparelho'; end if;
+  insert into socios (id, segredo, codigo, nome, whats, dados, brasas, total, noites, ultima_noite, figurinhas, atualizado)
+  values (p_id, p_segredo, p_codigo, p_nome, p_whats, p_dados,
+          coalesce((p_dados->>'brasas')::int,0), coalesce((p_dados->>'total')::int,0),
+          coalesce(jsonb_array_length(p_dados->'noites'),0),
+          (select max(x)::date from jsonb_array_elements_text(coalesce(p_dados->'noites','[]')) x),
+          (select count(*) from jsonb_object_keys(coalesce(p_dados->'album','{}'))), now())
+  on conflict (id) do update set nome=excluded.nome, whats=excluded.whats, dados=excluded.dados,
+    brasas=excluded.brasas, total=excluded.total, noites=excluded.noites, ultima_noite=excluded.ultima_noite,
+    figurinhas=excluded.figurinhas, atualizado=now();
+end $$;
+
+-- recuperar noutro celular: precisa do WhatsApp E do código do cartão
+create or replace function recuperar_socio(p_whats text, p_codigo text)
+returns table (id text, segredo text, nome text, dados jsonb)
+language sql security definer set search_path = public as $$
+  select id, segredo, nome, dados from socios where whats = p_whats and codigo = upper(p_codigo) limit 1;
+$$;
+
+revoke all on function salvar_socio(text,text,text,text,text,jsonb) from public;
+revoke all on function recuperar_socio(text,text) from public;
+grant execute on function salvar_socio(text,text,text,text,text,jsonb) to anon;
+grant execute on function recuperar_socio(text,text) to anon;
+
 -- Limpeza opcional: apaga notas com mais de 60 dias.
 -- delete from placar where noite < current_date - 60;

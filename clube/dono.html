@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Clientes do Clube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="clube.css?v=5">
+<style>
+html,body{height:auto;min-height:100%}
+.app{height:auto;min-height:100vh;overflow:visible;max-width:1100px}
+.pagina{display:flex;flex-direction:column;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-family:var(--display);font-weight:400;font-size:28px;margin:0;color:var(--brioche)}
+.sub{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--carvao2);border:2px solid var(--linha);border-radius:14px;padding:12px}
+.kpi span{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font-family:var(--display);font-weight:400;font-size:28px;color:var(--creme);margin-top:4px;font-variant-numeric:tabular-nums}
+.barra{display:flex;gap:8px;flex-wrap:wrap}
+.barra input,.barra select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--linha);background:#1d1a17;color:var(--creme)}
+.barra input{flex:1;min-width:180px}
+.barra button,.login button{border:0;border-radius:10px;background:var(--creme);color:var(--tinta);font-weight:800;min-height:46px;padding:0 16px;font:inherit;font-weight:800}
+.lista{display:flex;flex-direction:column;gap:10px}
+.cli{background:var(--carvao2);border:2px solid var(--linha);border-radius:14px;padding:13px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 14px}
+.cli .nm{font-size:16px;font-weight:800}
+.cli .nm small{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--brioche);font-size:13px;margin-left:6px;letter-spacing:.06em}
+.cli .info{font-size:13px;color:var(--muted);line-height:1.5}
+.cli .info a{color:#9fe07a;font-weight:700}
+.cli .br{text-align:right}
+.cli .br b{display:block;font-family:var(--display);font-weight:400;font-size:24px;color:var(--brioche);font-variant-numeric:tabular-nums}
+.cli .br span{font-size:12px;color:var(--muted)}
+.cli details{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.cli summary{cursor:pointer;font-weight:700;color:var(--creme)}
+.cli .det{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cli .det span{background:#1d1a17;border:1px solid var(--linha);border-radius:99px;padding:3px 9px}
+.vazio{color:var(--muted);font-size:14.5px;line-height:1.5;border:2px dashed var(--linha);border-radius:14px;padding:16px}
+.login{display:flex;flex-direction:column;gap:10px;max-width:380px;background:var(--carvao2);border:2px solid var(--linha);border-radius:14px;padding:16px}
+.login label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
+.login input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--linha);background:#1d1a17;color:var(--creme)}
+.erro{color:#ff8a7a;font-weight:700;font-size:13.5px;margin:0}
+.nota{font-size:12.5px;color:var(--muted);line-height:1.5}
+@media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app"><main class="pagina">
+  <h1>Clientes do Clube</h1>
+  <p class="sub">Quem fez o Cartão do Clube: nome, WhatsApp, nível, Brasas, noites na Müller, figurinhas e trocas. Use para conferir o cliente na hora de entregar um prêmio e para chamar no WhatsApp.</p>
+  <div id="corpo"></div>
+  <p class="nota" id="nota"></p>
+</main></div>
+<script src="clube.js?v=5"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), C=window.Clube, esc=C.esc, B=C.CFG.backend;
+const fmt=n=>Number(n||0).toLocaleString('pt-BR');
+const NOMES_JOGO={torre:'Torre',chapa:'Chapa',motoboy:'Motoboy',palavra:'Palavra'};
+const NOME_REC=Object.fromEntries(C.CFG.recompensas.map(r=>[r.id,r.nome]));
+let clientes=[], busca='', ordem='total';
+
+function nivelDe(total){ let n=C.NIVEIS[0].nome; C.NIVEIS.forEach(v=>{ if(total>=v.min) n=v.nome; }); return n; }
+function dataBR(d){ if(!d) return '—'; const [a,m,dd]=String(d).slice(0,10).split('-'); return `${dd}/${m}/${a}`; }
+
+/* ---------- fonte dos dados ---------- */
+async function carregar(){
+  if(!C.online){ clientes=C.sociosLocais(); return; }
+  const tk=sessionStorage.getItem('dono_tk'); if(!tk) throw {login:true};
+  const r=await fetch(`${B.url}/rest/v1/socios?select=*&order=total.desc`,{headers:{apikey:B.anonKey,Authorization:'Bearer '+tk}});
+  if(r.status===401){ sessionStorage.removeItem('dono_tk'); throw {login:true}; }
+  const a=await r.json();
+  clientes=a.map(x=>{ const d=x.dados||{}; return {id:x.id,codigo:x.codigo,nome:x.nome,whats:x.whats,aceite:x.aceite,nivel:nivelDe(x.total),brasas:x.brasas,total:x.total,
+    noites:x.noites,ultima:x.ultima_noite,figurinhas:x.figurinhas,resgates:d.resgates||[],recordes:Object.fromEntries(Object.entries(d.jogos||{}).map(([k,v])=>[k,v.recorde])),atualizado:Date.parse(x.atualizado)}; });
+}
+async function entrar(email,senha){
+  const r=await fetch(`${B.url}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:B.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,password:senha})});
+  const j=await r.json(); if(!r.ok||!j.access_token) throw new Error('E-mail ou senha não conferem.');
+  sessionStorage.setItem('dono_tk',j.access_token);
+}
+
+/* ---------- telas ---------- */
+function telaLogin(msg){
+  $('corpo').innerHTML=`<form class="login" id="fLogin"><b>Entrar como dono</b>
+    <label for="lE">E-mail<input id="lE" type="email" autocomplete="username" required></label>
+    <label for="lS">Senha<input id="lS" type="password" autocomplete="current-password" required></label>
+    ${msg?`<p class="erro">${esc(msg)}</p>`:''}<button>Entrar</button></form>`;
+  $('fLogin').onsubmit=async e=>{ e.preventDefault(); try{ await entrar($('lE').value,$('lS').value); iniciar(); }catch(x){ telaLogin(x.message); } };
+}
+function telaLista(){
+  const tot=clientes.length, brasas=clientes.reduce((s,c)=>s+(c.brasas||0),0), noites=clientes.reduce((s,c)=>s+(c.noites||0),0), trocas=clientes.reduce((s,c)=>s+(c.resgates||[]).length,0);
+  $('corpo').innerHTML=`<div class="kpis"><div class="kpi"><span>Sócios</span><b>${fmt(tot)}</b></div><div class="kpi"><span>Brasas em aberto</span><b>${fmt(brasas)}</b></div>
+    <div class="kpi"><span>Visitas somadas</span><b>${fmt(noites)}</b></div><div class="kpi"><span>Trocas feitas</span><b>${fmt(trocas)}</b></div></div>
+    <div class="barra"><input id="iBusca" type="search" placeholder="Buscar por nome, WhatsApp ou código" value="${esc(busca)}">
+      <select id="iOrdem" aria-label="Ordenar"><option value="total">Maior nível</option><option value="brasas">Mais Brasas</option><option value="noites">Mais visitas</option><option value="recente">Visita mais recente</option><option value="nome">Nome A–Z</option></select>
+      <button id="btnCsv" type="button">Baixar planilha</button></div>
+    <div class="lista" id="lista"></div>`;
+  $('iOrdem').value=ordem;
+  $('iBusca').oninput=e=>{ busca=e.target.value; desenhar(); };
+  $('iOrdem').onchange=e=>{ ordem=e.target.value; desenhar(); };
+  $('btnCsv').onclick=csv;
+  desenhar();
+}
+function filtrados(){
+  const q=busca.trim().toLowerCase(), qd=q.replace(/\D/g,'');
+  let l=clientes.filter(c=>!q || c.nome.toLowerCase().includes(q) || (qd && c.whats.includes(qd)) || c.codigo.toLowerCase().includes(q));
+  const f={total:(a,b)=>b.total-a.total, brasas:(a,b)=>b.brasas-a.brasas, noites:(a,b)=>b.noites-a.noites, recente:(a,b)=>String(b.ultima||'').localeCompare(String(a.ultima||'')), nome:(a,b)=>a.nome.localeCompare(b.nome,'pt-BR')}[ordem];
+  return l.sort(f);
+}
+function desenhar(){
+  const l=filtrados();
+  $('lista').innerHTML = !clientes.length ? `<div class="vazio">Nenhum cliente fez o Cartão do Clube ainda. Ele aparece na tela inicial do Clube, na parte "Seu Clube".</div>`
+   : !l.length ? `<div class="vazio">Nenhum cliente encontrado para "${esc(busca)}".</div>`
+   : l.map(c=>{ const rec=Object.entries(c.recordes||{}).filter(([k,v])=>NOMES_JOGO[k]&&v).map(([k,v])=>`<span>${NOMES_JOGO[k]}: ${fmt(v)}</span>`).join('');
+      const tr=(c.resgates||[]).map(r=>`<span>${esc(NOME_REC[r.id]||r.id)} · ${esc(r.cod)} · ${dataBR(r.noite)}</span>`).join('');
+      return `<div class="cli"><div><div class="nm">${esc(c.nome)}<small>${esc(c.codigo)}</small></div>
+        <div class="info"><a href="https://wa.me/55${esc(c.whats)}" target="_blank" rel="noopener">${esc(C.fmtWhats(c.whats))}</a> · ${esc(c.nivel)} · ${fmt(c.noites)} noite${c.noites===1?'':'s'} · última ${dataBR(c.ultima)} · álbum ${c.figurinhas}/${C.FIGURINHAS.length}</div></div>
+        <div class="br"><b>${fmt(c.brasas)}</b><span>Brasas</span></div>
+        <details><summary>Detalhes</summary><div class="det">${rec||'<span>Sem recordes ainda</span>'}</div>
+          <div class="det">${tr||'<span>Nenhuma troca</span>'}</div>
+          <div class="det"><span>Cadastro: ${c.aceite?new Date(c.aceite).toLocaleDateString('pt-BR'):'—'}</span><span>Total ganho: ${fmt(c.total)} Brasas</span></div></details></div>`; }).join('');
+}
+function csv(){
+  const linhas=[['Nome','WhatsApp','Código','Nível','Brasas','Total ganho','Noites','Última visita','Figurinhas','Trocas','Cadastro']]
+    .concat(filtrados().map(c=>[c.nome,C.fmtWhats(c.whats),c.codigo,c.nivel,c.brasas,c.total,c.noites,dataBR(c.ultima),c.figurinhas,(c.resgates||[]).length,c.aceite?new Date(c.aceite).toLocaleDateString('pt-BR'):'']));
+  const txt='﻿'+linhas.map(l=>l.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})); a.download='clientes-clube-muller.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function iniciar(){
+  try{ await carregar(); telaLista(); }
+  catch(e){ if(e&&e.login) telaLogin(); else $('corpo').innerHTML=`<div class="vazio">Não deu pra carregar os clientes agora. Confira a internet e recarregue.</div>`; }
+}
+$('nota').textContent = C.online
+  ? 'Só o dono entra nesta página. Os dados são pessoais: não compartilhe a planilha fora da equipe e apague o cadastro de quem pedir.'
+  : 'Modo teste: esta página mostra os cartões criados neste navegador. Com o servidor ligado, mostra os clientes de todos os celulares, com login do dono.';
+iniciar();
+if(!C.online) window.addEventListener('storage',e=>{ if(e.key==='clube_socios'){ clientes=C.sociosLocais(); desenhar(); } });
+</script>
+</body>
+</html>
