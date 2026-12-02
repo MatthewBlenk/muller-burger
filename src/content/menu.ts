@@ -11,6 +11,7 @@ import batataRustica from "@/assets/fotos/batata-rustica.webp";
 import batataSmile from "@/assets/fotos/batata-smile.webp";
 import chilliFries from "@/assets/fotos/chilli-fries.webp";
 import churros from "@/assets/fotos/churros.webp";
+import linhaBurgers from "@/assets/fotos/linha-burgers.jpg";
 import geleiaAbacaxi from "@/assets/fotos/geleia-abacaxi-pimenta.webp";
 import ketchupGoiaba from "@/assets/fotos/ketchup-goiaba.webp";
 import mullerBacon from "@/assets/fotos/muller-bacon.webp";
@@ -55,7 +56,8 @@ export type ItemCardapio = {
 
 export type SecaoCardapio = { titulo: string; itens: ItemCardapio[] };
 
-export type Molho = { slug: string; nome: string; foto: Foto; precoTexto: string };
+/** `foco`: ponto da foto (x% y%) onde está a superfície do molho, para o zoom circular. */
+export type Molho = { slug: string; nome: string; foto: Foto; precoTexto: string; foco: string };
 
 /* ---------- helpers ---------- */
 
@@ -153,6 +155,12 @@ export const assinatura: { slug: BurgerSlug; titulo: string; texto: string; cama
     { nome: "Gorgonzola", nota: "derretendo" },
     { nome: "Burger 180 g", nota: "parrilla" },
   ],
+};
+
+/** Os burgers lado a lado (recorte da capa do cardápio digital). */
+export const linha: Foto = {
+  src: linhaBurgers,
+  alt: "Seis burgers da Müller lado a lado sobre fundo preto",
 };
 
 /** Burger da foto principal (hero). */
@@ -258,24 +266,28 @@ export const precosAtualizadosEm = "novembro de 2026";
 export const molhos: Molho[] = [
   {
     slug: "ketchup-goiaba",
+    foco: "50% 57%",
     nome: "Ketchup de goiaba na cachaça",
     foto: { src: ketchupGoiaba, alt: "Ketchup de goiaba na cachaça" },
     precoTexto: "R$ 6",
   },
   {
     slug: "geleia-abacaxi-pimenta",
+    foco: "50% 57%",
     nome: "Geleia de abacaxi com pimenta",
     foto: { src: geleiaAbacaxi, alt: "Geleia de abacaxi com pimenta" },
     precoTexto: "R$ 7",
   },
   {
     slug: "barbecue",
+    foco: "50% 57%",
     nome: "Barbecue da casa",
     foto: { src: barbecue, alt: "Barbecue da casa" },
     precoTexto: "R$ 7",
   },
   {
     slug: "creme-cheddar",
+    foco: "50% 64%",
     nome: "Creme de cheddar",
     foto: { src: piscininhaCheddar, alt: "Creme de cheddar" },
     precoTexto: "R$ 6 · piscininha R$ 20",

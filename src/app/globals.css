@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
 /* =========================================================
-   Design system da Müller Burger
-   Noite de parrilla: preto que se funde com as fotos, osso de
-   cardápio de papel, brasa só onde há ação, latão de letreiro.
-   Toda cor, fonte e animação do site nasce aqui.
+   Design system da Müller Burger — "Brasa & Onça"
+   Noite de parrilla: preto que se funde com as fotos, luz de brasa
+   atrás de cada burger, osso de comanda, latão de letreiro e as
+   pintas da onça de Jaguariaíva como textura.
+   Toda cor, fonte, textura e animação do site nasce aqui.
    ========================================================= */
 
 @theme {
   /* superfícies */
-  --color-noite: #0a0909; /* mesmo preto do fundo das fotos */
+  --color-carvao: #050404; /* mais fundo que a noite */
+  --color-noite: #0a0909; /* mesmo tom do fundo das fotos */
   --color-noite-2: #151312;
-  --color-mata: #16241b; /* verde do cerrado (seção Jaguariaíva) */
-  --color-osso: #efe6d6; /* papel de cardápio */
+  --color-noite-3: #1e1a17;
+  --color-mata: #121e16; /* verde do cerrado */
+  --color-osso: #efe6d6; /* papel de comanda */
 
   /* texto */
-  --color-osso-suave: #cfc5b5; /* texto secundário sobre noite */
-  --color-cinza: #9d9284; /* legendas sobre noite */
+  --color-osso-suave: #cfc5b5;
+  --color-cinza: #9d9284;
   --color-mata-suave: #d6dccf;
-  --color-mata-cinza: #b9c4b4;
-  --color-tinta: #1d1814; /* texto sobre osso */
+  --color-mata-cinza: #a9b6a3;
+  --color-tinta: #1d1814;
   --color-tinta-suave: #4d4338;
   --color-tinta-cinza: #5c5145;
   --color-tinta-nota: #6d6155;
@@ -27,33 +30,44 @@
   /* acentos */
   --color-brasa: #ff6b2c; /* ação e preço, com parcimônia */
   --color-brasa-quente: #ff8247;
-  --color-brasa-escura: #160b05; /* texto sobre brasa */
-  --color-latao: #c9a26a; /* metal do letreiro */
-  --color-cobre: #8a5a2a; /* latão sobre papel */
+  --color-brasa-brilho: #ffb35c; /* centro da brasa */
+  --color-brasa-escura: #160b05;
+  --color-latao: #c9a26a;
+  --color-cobre: #8a5a2a;
 
   /* movimento */
   --ease-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-surge: surge 1.2s var(--ease-saida) both;
-  --animate-corre: corre 40s linear infinite;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-respira: respira 5s ease-in-out infinite;
+  --animate-gira: gira 28s linear infinite;
+  --animate-desce: desce 1.8s ease-in-out infinite;
 
-  @keyframes surge {
-    from {
-      opacity: 0;
-      transform: scale(1.04);
+  @keyframes respira {
+    50% {
+      opacity: 0.75;
+      transform: scale(0.96);
     }
   }
-  @keyframes corre {
+  @keyframes gira {
     to {
-      transform: translateX(-50%);
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes desce {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(200%);
     }
   }
 }
 
-/* fontes vêm do next/font (variáveis no <html>) */
+/* tipografia (variáveis do next/font no <html>): títulos de ferro, destaque em itálico, texto limpo */
 @theme inline {
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
-  --font-marca: var(--font-alfa-slab), Rockwell, Georgia, serif;
+  --font-display: var(--font-big-shoulders), "Arial Narrow", Impact, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -61,24 +75,35 @@
     color-scheme: dark;
   }
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-noite font-sans leading-normal text-osso;
+    @apply bg-noite font-sans leading-normal text-osso antialiased;
     -webkit-tap-highlight-color: transparent;
   }
   h1,
   h2,
   h3 {
-    @apply font-serif font-medium tracking-[-0.01em] text-balance;
+    @apply text-balance;
   }
   :focus-visible {
     @apply outline-3 outline-offset-3 outline-brasa;
   }
-  /* âncoras não ficam escondidas atrás da nav fixa */
+  ::selection {
+    @apply bg-brasa text-brasa-escura;
+  }
   [id] {
     scroll-margin-top: 84px;
+  }
+  /* grão de filme sobre tudo: dá textura às fotos comprimidas e aquece o preto */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -87,31 +112,103 @@
       animation: none !important;
       transition: none !important;
     }
-    html {
-      scroll-behavior: auto;
-    }
   }
 }
 
-/* container com respiro para o notch */
+/* ---------- layout ---------- */
+
 @utility wrap {
   margin-inline: auto;
-  max-width: 1180px;
+  max-width: 1240px;
   padding-left: max(20px, env(safe-area-inset-left));
   padding-right: max(20px, env(safe-area-inset-right));
 }
 
-/* rótulo pequeno em caixa alta, condensado */
+/* ---------- tipografia ---------- */
+
+/* rótulo pequeno em caixa alta */
 @utility eyebrow {
-  font-stretch: 75%;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.24em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--color-latao);
 }
 
-/* foto que se funde no fundo preto */
+/* título de ferro: Big Shoulders pesado, caixa alta, apertado */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  font-variation-settings: "opsz" 72;
+}
+
+/* palavra de destaque em itálico, dentro de um título display */
+@utility destaque {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- fotos ---------- */
+
+/* foto sobre fundo preto: o preto some e o burger "flutua" sobre a luz da seção.
+   Aplique no elemento mais externo que recebe transform (GSAP): um ancestral com
+   transform vira grupo isolado e o preto volta a aparecer. */
+@utility recorte {
+  mix-blend-mode: lighten;
+}
+
+/* foto que se funde no fundo preto pelas bordas */
 @utility funde {
-  mask-image: radial-gradient(closest-side, #000 82%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+}
+
+/* ---------- luz e textura ---------- */
+
+/* brasa atrás de um elemento (posicione com absolute) */
+@utility halo {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 140 60 / 0.42),
+    rgb(255 107 44 / 0.16) 45%,
+    transparent 72%
+  );
+  filter: blur(8px);
+}
+
+/* pintas da onça, em latão, bem discretas */
+@utility pintas {
+  background-image: url("/texturas/onca.svg");
+  background-size: 420px;
+}
+
+/* grelha da parrilla */
+@utility grelha {
+  background-image: repeating-linear-gradient(
+    -38deg,
+    rgb(239 230 214 / 0.035) 0 2px,
+    transparent 2px 26px
+  );
+}
+
+/* borda serrilhada de comanda (topo e base) */
+@utility serrilha {
+  --dente: 14px;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 /
+      var(--dente) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% /
+      var(--dente) 51% repeat-x;
+}
+
+/* traço de contorno para letras gigantes */
+@utility contorno {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(239 230 214 / 0.16);
 }

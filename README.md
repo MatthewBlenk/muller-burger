@@ -4,7 +4,7 @@ Site da Müller Burger (Jaguariaíva, PR) com o Clube da Onça: 5 jogos e placar
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS v4 · `next/font` · `next/image`
+Next.js (App Router) · TypeScript · Tailwind CSS v4 · GSAP (ScrollTrigger, SplitText) · Lenis · `next/font` · `next/image`
 
 ```bash
 npm install
@@ -22,10 +22,16 @@ Copie `.env.example` para `.env.local` e defina `NEXT_PUBLIC_SITE_URL` com o dom
 | Preço, nome, descrição ou foto de um item          | `src/content/menu.ts`         |
 | Endereço, telefone, horário, links                 | `src/content/site.ts`         |
 | Faixa que corre, "O método", lugares da cidade     | `src/content/casa.ts`         |
-| Cores, fontes, animações (design system)           | `src/app/globals.css` (`@theme`) |
+| Cores, fontes, texturas, luz (design system)       | `src/app/globals.css` (`@theme`, `@utility`) |
+| Animações reutilizáveis (título, revelar, parallax, brasas, contador) | `src/components/motion/` |
+| Logo oficial (selo)                                | `src/assets/marca/selo.png`   |
+| Textura de pintas da onça                          | `public/texturas/onca.svg`    |
 | Seções da home                                     | `src/components/sections/`    |
 | Botão e cabeçalho de seção                         | `src/components/ui/`          |
-| Fotos do cardápio                                  | `src/assets/fotos/`           |
+| Fotos do cardápio                                  | `src/assets/fotos/` (trocar o arquivo com o mesmo nome basta) |
+
+Toda animação respeita "reduzir movimento" do sistema: sem rolagem suave, sem faíscas e com o
+conteúdo já visível. GSAP sempre importado de `src/lib/gsap.ts` (plugins registrados lá).
 
 O SEO local (dados estruturados de restaurante, horário e cardápio) é gerado a partir de
 `menu.ts` e `site.ts` em `src/lib/jsonld.ts`, então muda sozinho quando o cardápio muda.

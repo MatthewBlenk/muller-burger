@@ -1,30 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Alfa_Slab_One, Archivo, Fraunces } from "next/font/google";
+import { Big_Shoulders, Geist, Instrument_Serif } from "next/font/google";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const fraunces = Fraunces({
+/** Títulos: grotesca condensada de letreiro industrial, com eixo de tamanho óptico. */
+const bigShoulders = Big_Shoulders({
   subsets: ["latin"],
   axes: ["opsz"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
+  variable: "--font-big-shoulders",
   display: "swap",
+  // o next/font não tem métricas de fallback para esta fonte
+  adjustFontFallback: false,
 });
 
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-/** Só o wordmark usa: carregado sem preload para não competir com a foto do hero. */
-const alfaSlab = Alfa_Slab_One({
+/** Destaques em itálico ("na manteiga."). */
+const instrument = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
-  variable: "--font-alfa-slab",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
   display: "swap",
-  preload: false,
+});
+
+/** Texto corrido e interface. */
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -68,9 +71,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${fraunces.variable} ${archivo.variable} ${alfaSlab.variable} antialiased`}
+      className={`${bigShoulders.variable} ${instrument.variable} ${geist.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <SmoothScroll>{children}</SmoothScroll>
+      </body>
     </html>
   );
 }

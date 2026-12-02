@@ -1,6 +1,8 @@
 import { Acompanhamentos } from "@/components/sections/Acompanhamentos";
 import { Assinatura } from "@/components/sections/Assinatura";
+import { BarraPedido } from "@/components/sections/BarraPedido";
 import { Burgers } from "@/components/sections/Burgers";
+import { ClubeChamada } from "@/components/sections/ClubeChamada";
 import { Faixa } from "@/components/sections/Faixa";
 import { Hero } from "@/components/sections/Hero";
 import { Metodo } from "@/components/sections/Metodo";
@@ -27,9 +29,11 @@ export default function Home() {
         <Molhos />
         <Metodo />
         <Raiz />
+        <ClubeChamada />
         <Visite />
       </main>
       <Rodape />
+      <BarraPedido />
     </>
   );
 }

@@ -5,16 +5,16 @@ type Variante = "fogo" | "linha";
 type Tamanho = "md" | "sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2.5 rounded-full font-extrabold font-stretch-90% uppercase tracking-[0.04em] no-underline transition-[transform,background-color,border-color] duration-200 active:scale-[0.97]";
+  "inline-flex items-center justify-center gap-2.5 rounded-full font-semibold uppercase tracking-[0.1em] no-underline transition-[transform,background-color,border-color,box-shadow] duration-300 ease-expo active:scale-[0.97]";
 
 const variantes: Record<Variante, string> = {
-  fogo: "bg-brasa text-brasa-escura hover:bg-brasa-quente",
-  linha: "border-[1.5px] border-osso/40 text-osso hover:border-osso",
+  fogo: "bg-brasa text-brasa-escura hover:bg-brasa-quente hover:shadow-[0_10px_40px_-8px_rgb(255_107_44/0.7)]",
+  linha: "border border-osso/30 text-osso backdrop-blur-sm hover:border-osso hover:bg-osso/5",
 };
 
 const tamanhos: Record<Tamanho, string> = {
-  md: "min-h-[52px] px-[26px] text-base",
-  sm: "min-h-[42px] px-[18px] text-sm",
+  md: "min-h-[54px] px-7 text-[14px]",
+  sm: "min-h-[42px] px-[18px] text-[12.5px]",
 };
 
 type Props = ComponentProps<"a"> & {
