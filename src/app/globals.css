@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Design system da Müller Burger
+   Noite de parrilla: preto que se funde com as fotos, osso de
+   cardápio de papel, brasa só onde há ação, latão de letreiro.
+   Toda cor, fonte e animação do site nasce aqui.
+   ========================================================= */
+
+@theme {
+  /* superfícies */
+  --color-noite: #0a0909; /* mesmo preto do fundo das fotos */
+  --color-noite-2: #151312;
+  --color-mata: #16241b; /* verde do cerrado (seção Jaguariaíva) */
+  --color-osso: #efe6d6; /* papel de cardápio */
+
+  /* texto */
+  --color-osso-suave: #cfc5b5; /* texto secundário sobre noite */
+  --color-cinza: #9d9284; /* legendas sobre noite */
+  --color-mata-suave: #d6dccf;
+  --color-mata-cinza: #b9c4b4;
+  --color-tinta: #1d1814; /* texto sobre osso */
+  --color-tinta-suave: #4d4338;
+  --color-tinta-cinza: #5c5145;
+  --color-tinta-nota: #6d6155;
+
+  /* acentos */
+  --color-brasa: #ff6b2c; /* ação e preço, com parcimônia */
+  --color-brasa-quente: #ff8247;
+  --color-brasa-escura: #160b05; /* texto sobre brasa */
+  --color-latao: #c9a26a; /* metal do letreiro */
+  --color-cobre: #8a5a2a; /* latão sobre papel */
+
+  /* movimento */
+  --ease-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-surge: surge 1.2s var(--ease-saida) both;
+  --animate-corre: corre 40s linear infinite;
+
+  @keyframes surge {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+  @keyframes corre {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* fontes vêm do next/font (variáveis no <html>) */
+@theme inline {
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+  --font-marca: var(--font-alfa-slab), Rockwell, Georgia, serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-noite font-sans leading-normal text-osso;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-medium tracking-[-0.01em] text-balance;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-brasa;
+  }
+  /* âncoras não ficam escondidas atrás da nav fixa */
+  [id] {
+    scroll-margin-top: 84px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* container com respiro para o notch */
+@utility wrap {
+  margin-inline: auto;
+  max-width: 1180px;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+
+/* rótulo pequeno em caixa alta, condensado */
+@utility eyebrow {
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-latao);
+}
+
+/* foto que se funde no fundo preto */
+@utility funde {
+  mask-image: radial-gradient(closest-side, #000 82%, transparent 100%);
+}
